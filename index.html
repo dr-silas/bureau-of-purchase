@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>購買統制局 購入審査システム</title>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans JP, Noto Serif JP, IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* 公的機関・審査フォーム風の硬質なタイポグラフィと装飾 */
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: #f3f3f1;
+      color: #111111;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif-jp {
+      font-family: 'Noto Serif JP', serif;
+    }
+    .font-mono-code {
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    /* 公印・スタンプ風バッジ */
+    .official-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #991b1b;
+      color: #991b1b;
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 0.25rem 0.75rem;
+      transform: rotate(-3deg);
+      box-shadow: inset 0 0 0 1px #991b1b;
+      background-color: rgba(255, 255, 255, 0.85);
+      user-select: none;
+    }
+    .official-stamp-black {
+      border-color: #111111;
+      color: #111111;
+      box-shadow: inset 0 0 0 1px #111111;
+    }
+    /* フォーム要素のフォーカスをシャープに */
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #111111 !important;
+      box-shadow: 0 0 0 1px #111111;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ヘッダー（購買統制局 タイトル・システム日付・サマリー） -->
+  <header class="bg-white border-b-2 border-neutral-900">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-neutral-300 pb-3">
+        <div>
+          <div class="text-[11px] font-mono-code tracking-widest text-neutral-600 uppercase">
+            BUREAU OF PURCHASE CONTROL / SYSTEM VER 2.4
+          </div>
+          <h1 class="text-xl sm:text-2xl font-serif-jp font-bold tracking-wider text-neutral-900 mt-0.5">
+            購買統制局 購入審査システム
+          </h1>
+        </div>
+        <div class="text-left sm:text-right">
+          <div class="text-xs text-neutral-600">システム基準日</div>
+          <div id="header-date" class="font-mono-code text-sm sm:text-base font-bold text-neutral-900">
+            ----/--/--
+          </div>
+          <div id="header-date-shift" class="hidden text-[11px] font-mono-code text-red-800 font-semibold">
+            [検証モード: +0日]
+          </div>
+        </div>
+      </div>
+
+      <!-- サマリーバー -->
+      <div class="grid grid-cols-3 divide-x divide-neutral-300 pt-3 text-center sm:text-left">
+        <div class="px-2 sm:px-4">
+          <div class="text-[11px] text-neutral-600">保留中（審査記録）</div>
+          <div class="font-mono-code text-lg sm:text-xl font-bold text-neutral-900 mt-0.5">
+            <span id="summary-pending">0</span><span class="text-xs font-normal ml-1">件</span>
+          </div>
+        </div>
+        <div class="px-2 sm:px-4">
+          <div class="text-[11px] text-neutral-600">許可証発行済</div>
+          <div class="font-mono-code text-lg sm:text-xl font-bold text-neutral-900 mt-0.5">
+            <span id="summary-approved">0</span><span class="text-xs font-normal ml-1">件</span>
+          </div>
+        </div>
+        <div class="px-2 sm:px-4">
+          <div class="text-[11px] text-neutral-600">断念による累計防衛額</div>
+          <div class="font-mono-code text-lg sm:text-xl font-bold text-neutral-900 mt-0.5">
+            ¥<span id="summary-saved">0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ナビゲーションタブ -->
+    <nav class="bg-neutral-100 border-t border-neutral-300">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 flex overflow-x-auto">
+        <button id="tab-btn-apply" onclick="switchTab('apply')" class="tab-btn px-4 sm:px-6 py-3 text-xs sm:text-sm font-bold border-b-2 border-neutral-900 bg-white text-neutral-900 whitespace-nowrap transition-colors">
+          1. 新規申請・審査
+        </button>
+        <button id="tab-btn-pending" onclick="switchTab('pending')" class="tab-btn px-4 sm:px-6 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-neutral-600 hover:text-neutral-900 whitespace-nowrap transition-colors flex items-center gap-2">
+          <span>2. 保留リスト（審査記録簿）</span>
+          <span id="tab-pending-badge" class="font-mono-code text-[11px] px-1.5 py-0.5 bg-neutral-900 text-white">0</span>
+        </button>
+        <button id="tab-btn-history" onclick="switchTab('history')" class="tab-btn px-4 sm:px-6 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-neutral-600 hover:text-neutral-900 whitespace-nowrap transition-colors">
+          3. 許可証・履歴
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 通知バナー（断念記録・エラー等のシステムメッセージ用） -->
+  <div id="system-notice" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 mt-4">
+    <div id="system-notice-box" class="bg-neutral-900 text-white px-4 py-3 text-sm flex items-center justify-between gap-4 border border-neutral-900">
+      <div id="system-notice-text" class="font-medium"></div>
+      <button onclick="hideNotice()" class="text-xs font-mono-code border border-neutral-500 px-2 py-1 hover:bg-neutral-800 shrink-0">閉じる</button>
+    </div>
+  </div>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- =========================================================
+         タブ1: 新規申請・審査
+         ========================================================= -->
+    <section id="section-apply" class="space-y-6">
+      <!-- 審査ビューコンテナ（ステップごとにJSで表示切替） -->
+
+      <!-- STEP 0: 申請フォーム -->
+      <div id="view-form" class="bg-white border border-neutral-900 p-5 sm:p-8">
+        <div class="border-b-2 border-neutral-900 pb-3 mb-6 flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-wide">購入申請書（新規）</h2>
+            <p class="text-xs text-neutral-600 mt-1">購入を希望する品目の情報を正確に入力してください。虚偽の申告は禁止されています。</p>
+          </div>
+          <span class="font-mono-code text-xs text-neutral-500 hidden sm:inline">FORM-01</span>
+        </div>
+
+        <form id="application-form" onsubmit="handleFormSubmit(event)" class="space-y-5">
+          <!-- 品名 -->
+          <div>
+            <label for="input-name" class="block text-xs font-bold text-neutral-900 mb-1.5">
+              品名 <span class="text-red-800 font-mono-code">[必須]</span>
+            </label>
+            <input type="text" id="input-name" required maxlength="80" placeholder="例：ワイヤレスイヤホン、冬用コート、トイレットペーパー"
+              oninput="checkSimilarItems(this.value)"
+              class="w-full border border-neutral-400 px-3 py-2.5 text-sm bg-white">
+            <!-- 類似品目警告 -->
+            <div id="similar-warning" class="hidden mt-2 p-3 bg-neutral-100 border-l-4 border-red-800 text-xs">
+              <div class="font-bold text-red-800 mb-1">【警告】類似品目の申請記録が存在します。保留リストから再申請してください。</div>
+              <div id="similar-list" class="space-y-1.5 mt-2"></div>
+            </div>
+          </div>
+
+          <!-- 金額 -->
+          <div>
+            <label for="input-price" class="block text-xs font-bold text-neutral-900 mb-1.5">
+              予定購入金額（税込・円） <span class="text-red-800 font-mono-code">[必須]</span>
+            </label>
+            <div class="relative">
+              <span class="absolute left-3 top-2.5 text-sm font-mono-code text-neutral-500">¥</span>
+              <input type="number" id="input-price" required min="1" max="99999999" placeholder="例：12800"
+                class="w-full border border-neutral-400 pl-8 pr-3 py-2.5 text-sm font-mono-code bg-white">
+            </div>
+          </div>
+
+          <!-- 区分 -->
+          <div>
+            <label for="input-category" class="block text-xs font-bold text-neutral-900 mb-1.5">
+              品目区分 <span class="text-red-800 font-mono-code">[必須]</span>
+            </label>
+            <select id="input-category" required class="w-full border border-neutral-400 px-3 py-2.5 text-sm bg-white">
+              <option value="">-- 該当する区分を選択してください --</option>
+              <optgroup label="【A：特例・必需品区分】（最低限の確認のみで即時許可対象）">
+                <option value="daily">日用品・消耗品の補充</option>
+                <option value="broken">壊れた必需品の買い替え</option>
+                <option value="deadline">仕事・冠婚葬祭など期限付き必須品</option>
+                <option value="medical">医療・薬・衛生用品</option>
+              </optgroup>
+              <optgroup label="【B：一般審査区分】（尋問・理由審査対象）">
+                <option value="fashion">衣類・ファッション</option>
+                <option value="gadget">ガジェット・家電</option>
+                <option value="hobby">趣味・娯楽・推し活</option>
+                <option value="food">食品・嗜好品（お菓子・外食等）</option>
+                <option value="interior">雑貨・インテリア</option>
+                <option value="other">その他</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- 申請ルール注記 -->
+          <div class="bg-neutral-100 border border-neutral-300 p-3.5 text-xs text-neutral-700 leading-relaxed">
+            <div class="font-bold text-neutral-900 mb-1">審査基準に関する通達</div>
+            <ul class="list-disc list-inside space-y-0.5">
+              <li>一般審査区分は、初回および2回目の申請では即時購入を許可しません。</li>
+              <li>過去2ヶ月（60日）以内に3回の申請（各回7日以上の冷却期間が必要）および全審査を通過した場合に限り、同価格帯の節約誓約を条件として購入を許可します。</li>
+            </ul>
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" class="w-full sm:w-auto px-8 py-3 bg-neutral-900 text-white text-sm font-bold tracking-wider hover:bg-neutral-800 transition-colors">
+              審査を開始する
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEP 1A: 特例・必需品区分 確認画面 -->
+      <div id="view-special" class="hidden bg-white border border-neutral-900 p-5 sm:p-8">
+        <div class="border-b-2 border-neutral-900 pb-3 mb-6 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-mono-code text-neutral-600">SPECIAL EXEMPTION CHECK</div>
+            <h2 class="text-base sm:text-lg font-bold">特例要件確認</h2>
+          </div>
+          <span class="text-xs px-2 py-1 bg-neutral-200 font-bold">特例・必需品区分</span>
+        </div>
+
+        <div id="special-item-meta" class="bg-neutral-100 border border-neutral-300 p-3 mb-6 text-xs font-mono-code"></div>
+
+        <div class="py-4">
+          <div class="text-xs font-bold text-neutral-500 mb-2">確認事項（1 / 1）</div>
+          <p id="special-question-text" class="text-base sm:text-lg font-bold text-neutral-900 leading-relaxed"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mt-6">
+          <button onclick="answerSpecial(true)" class="py-3.5 px-4 border-2 border-neutral-900 bg-neutral-900 text-white font-bold text-sm hover:bg-neutral-800 transition-colors">
+            はい
+          </button>
+          <button onclick="answerSpecial(false)" class="py-3.5 px-4 border-2 border-neutral-900 bg-white text-neutral-900 font-bold text-sm hover:bg-neutral-100 transition-colors">
+            いいえ
+          </button>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-neutral-200">
+          <button onclick="resetToForm()" class="text-xs text-neutral-600 underline hover:text-neutral-900">申請を中止して戻る</button>
+        </div>
+      </div>
+
+      <!-- STEP 1B: 一般審査 フェーズ1（1問ずつ進む尋問Y/N） -->
+      <div id="view-interrogation" class="hidden bg-white border border-neutral-900 p-5 sm:p-8">
+        <div class="border-b-2 border-neutral-900 pb-3 mb-5 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-mono-code text-neutral-600">PHASE 1 : INTERROGATION</div>
+            <h2 class="text-base sm:text-lg font-bold">一次審査（尋問）</h2>
+          </div>
+          <div id="interrogation-progress" class="font-mono-code text-sm font-bold px-2.5 py-1 bg-neutral-900 text-white">
+            尋問 1 / 5
+          </div>
+        </div>
+
+        <!-- 再申請時の警告枠 -->
+        <div id="reapply-warning-banner" class="hidden mb-5 p-3.5 bg-neutral-100 border-2 border-red-800 text-xs sm:text-sm text-red-900 font-bold leading-relaxed"></div>
+
+        <!-- 申請対象メタ情報 -->
+        <div id="interrogation-item-meta" class="bg-neutral-100 border border-neutral-300 p-3 mb-6 text-xs font-mono-code"></div>
+
+        <!-- 進捗バー -->
+        <div class="w-full h-1.5 bg-neutral-200 mb-6">
+          <div id="interrogation-bar" class="h-full bg-neutral-900 transition-all duration-200" style="width: 20%"></div>
+        </div>
+
+        <!-- 質問本文 -->
+        <div class="py-4 min-h-[90px]">
+          <p id="interrogation-question-text" class="text-base sm:text-lg font-bold text-neutral-900 leading-relaxed"></p>
+        </div>
+
+        <!-- Y/Nボタン -->
+        <div class="grid grid-cols-2 gap-4 mt-4">
+          <button onclick="answerInterrogation('yes')" class="py-3.5 px-4 border-2 border-neutral-900 bg-white text-neutral-900 font-bold text-sm hover:bg-neutral-900 hover:text-white transition-colors">
+            はい
+          </button>
+          <button onclick="answerInterrogation('no')" class="py-3.5 px-4 border-2 border-neutral-900 bg-white text-neutral-900 font-bold text-sm hover:bg-neutral-900 hover:text-white transition-colors">
+            いいえ
+          </button>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-neutral-200">
+          <button onclick="resetToForm()" class="text-xs text-neutral-600 underline hover:text-neutral-900">審査を中断して戻る</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: 一般審査 フェーズ2（言い訳自由記述＋NGワード判定） -->
+      <div id="view-excuse" class="hidden bg-white border border-neutral-900 p-5 sm:p-8">
+        <div class="border-b-2 border-neutral-900 pb-3 mb-5 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-mono-code text-neutral-600">PHASE 2 : STATEMENT REVIEW</div>
+            <h2 class="text-base sm:text-lg font-bold">二次審査（購入理由の陳述）</h2>
+          </div>
+          <span class="text-xs font-mono-code px-2 py-1 bg-neutral-200 font-bold">尋問通過済</span>
+        </div>
+
+        <div id="excuse-reapply-banner" class="hidden mb-5 p-3.5 bg-neutral-100 border-2 border-red-800 text-xs sm:text-sm text-red-900 font-bold leading-relaxed"></div>
+        <div id="excuse-item-meta" class="bg-neutral-100 border border-neutral-300 p-3 mb-5 text-xs font-mono-code"></div>
+
+        <form onsubmit="submitExcuse(event)" class="space-y-4">
+          <div>
+            <label for="input-excuse" class="block text-sm font-bold text-neutral-900 mb-2">
+              それでも購入が必要な正当な理由を記述してください（10文字以上）
+            </label>
+            <textarea id="input-excuse" rows="4" placeholder="客観的かつ具体的な必要性を記述してください。感情的表現や価格・希少性を根拠とする記述は即座に却下されます。"
+              class="w-full border border-neutral-400 p-3 text-sm bg-white leading-relaxed"></textarea>
+            <div class="flex justify-between text-[11px] text-neutral-500 mt-1 font-mono-code">
+              <span>※不適切語句（甘え・衝動ワード）は自動検知されます</span>
+              <span id="excuse-char-count">0 文字</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button type="submit" class="px-8 py-3 bg-neutral-900 text-white text-sm font-bold tracking-wider hover:bg-neutral-800 transition-colors">
+              理由を提出して判定を受ける
+            </button>
+            <button type="button" onclick="resetToForm()" class="px-5 py-3 border border-neutral-400 text-neutral-700 text-xs font-bold hover:bg-neutral-100">
+              審査を中断する
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEP 3: 条件付き許可フェーズ（3回目突破後・節約計画の誓約） -->
+      <div id="view-conditional" class="hidden bg-white border-2 border-neutral-900 p-5 sm:p-8">
+        <div class="border-b-2 border-neutral-900 pb-3 mb-5 flex items-center justify-between">
+          <div>
+            <div class="text-xs font-mono-code text-neutral-600">FINAL PHASE : CONDITIONAL PLEDGE</div>
+            <h2 class="text-base sm:text-lg font-bold">条件付き購入許可手続き</h2>
+          </div>
+          <span class="text-xs font-mono-code px-2 py-1 bg-neutral-900 text-white font-bold">3回目審査通過</span>
+        </div>
+
+        <div class="bg-neutral-100 border-l-4 border-neutral-900 p-4 mb-5 text-sm leading-relaxed">
+          過去2ヶ月間に3回の申請および審査通過を確認しました。<br>
+          以下の条件（同価格帯以上の具体的な節約計画の誓約）を満たした場合に限り、購入を許可します。
+        </div>
+
+        <div id="conditional-item-meta" class="bg-neutral-50 border border-neutral-300 p-3 mb-6 text-xs font-mono-code"></div>
+
+        <form onsubmit="submitConditionalPledge(event)" class="space-y-5">
+          <div>
+            <label for="input-saving-plan" class="block text-xs font-bold text-neutral-900 mb-1.5">
+              同価格帯（<span id="required-saving-label" class="font-mono-code underline">¥0</span>以上）の節約計画を具体的に記述してください（10文字以上） <span class="text-red-800 font-mono-code">[必須]</span>
+            </label>
+            <textarea id="input-saving-plan" rows="3" required placeholder="例：今月の外食を4回中止し自炊に切り替える（約8,000円）、不要なサブスクリプションを2件解約する（約2,500円）"
+              class="w-full border border-neutral-400 p-3 text-sm bg-white"></textarea>
+          </div>
+
+          <div>
+            <label for="input-saving-amount" class="block text-xs font-bold text-neutral-900 mb-1.5">
+              節約見込み額（円） <span class="text-red-800 font-mono-code">[購入金額以上が必須]</span>
+            </label>
+            <div class="relative">
+              <span class="absolute left-3 top-2.5 text-sm font-mono-code text-neutral-500">¥</span>
+              <input type="number" id="input-saving-amount" required min="1"
+                class="w-full border border-neutral-400 pl-8 pr-3 py-2.5 text-sm font-mono-code bg-white">
+            </div>
+            <div id="saving-error-msg" class="hidden text-xs text-red-800 font-bold mt-1.5"></div>
+          </div>
+
+          <div class="bg-neutral-100 border border-neutral-400 p-4">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" id="input-pledge-check" required class="mt-1 w-4 h-4 accent-neutral-900">
+              <span class="text-xs sm:text-sm font-bold text-neutral-900 leading-relaxed">
+                上記の節約計画を確実に実行することを誓約します。履行しない場合、本許可の前提が崩れることを理解しています。
+              </span>
+            </label>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button type="submit" class="px-8 py-3 bg-neutral-900 text-white text-sm font-bold tracking-wider hover:bg-neutral-800 transition-colors">
+              誓約を確定し、条件付購入許可証を発行する
+            </button>
+            <button type="button" onclick="resetToForm()" class="px-5 py-3 border border-neutral-400 text-neutral-700 text-xs font-bold hover:bg-neutral-100">
+              キャンセル
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEP 4: 審査結果（却下 / 保留 / 門前払い）画面 -->
+      <div id="view-verdict" class="hidden bg-white border-2 border-neutral-900 p-5 sm:p-8">
+        <div class="flex items-start justify-between border-b-2 border-neutral-900 pb-4 mb-6">
+          <div>
+            <div class="text-xs font-mono-code text-neutral-600">JUDGMENT NOTICE</div>
+            <h2 id="verdict-title" class="text-lg sm:text-xl font-serif-jp font-bold mt-1">審査結果通知書</h2>
+          </div>
+          <div id="verdict-stamp" class="official-stamp text-sm sm:text-base">却下</div>
+        </div>
+
+        <div id="verdict-item-meta" class="bg-neutral-100 border border-neutral-300 p-3 mb-5 text-xs font-mono-code"></div>
+
+        <!-- 検出NGワード表示欄 -->
+        <div id="verdict-ng-word-box" class="hidden mb-4 p-3 bg-red-50 border border-red-800 text-xs sm:text-sm text-red-900 font-bold font-mono-code"></div>
+
+        <!-- 切り捨てメッセージ本体 -->
+        <div class="border-l-4 border-neutral-900 pl-4 py-2 mb-6">
+          <p id="verdict-message" class="text-base sm:text-lg font-bold text-neutral-900 leading-relaxed"></p>
+          <p id="verdict-submessage" class="text-xs sm:text-sm text-neutral-600 mt-2 leading-relaxed"></p>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-4 border-t border-neutral-300">
+          <button onclick="resetToForm()" class="px-6 py-2.5 bg-neutral-900 text-white text-xs sm:text-sm font-bold hover:bg-neutral-800">
+            新規申請フォームへ戻る
+          </button>
+          <button onclick="switchTab('pending')" class="px-6 py-2.5 border border-neutral-900 text-neutral-900 text-xs sm:text-sm font-bold hover:bg-neutral-100">
+            保留リスト（審査記録簿）を確認する
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 5: 公的文書風 購入許可証（即時許可 / 条件付許可） -->
+      <div id="view-permit" class="hidden bg-white border-2 border-neutral-900 p-6 sm:p-10 relative">
+        <div class="border border-neutral-900 p-5 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-neutral-900 pb-4 mb-6">
+            <div>
+              <div class="text-[11px] font-mono-code tracking-widest text-neutral-600">OFFICIAL PURCHASE PERMIT</div>
+              <h2 id="permit-doc-title" class="text-xl sm:text-2xl font-serif-jp font-bold tracking-widest mt-1">購入許可証</h2>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-4">
+              <div class="text-left sm:text-right font-mono-code text-xs text-neutral-700">
+                <div>受付番号: <span id="permit-no" class="font-bold text-neutral-900"></span></div>
+                <div>発行日: <span id="permit-date" class="font-bold text-neutral-900"></span></div>
+              </div>
+              <div id="permit-stamp" class="official-stamp text-sm sm:text-base shrink-0">条件付許可</div>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-neutral-800 mb-6 leading-relaxed">
+            下記の品目について、購買統制局の審査基準を満たしたため、購入を許可することを証明する。
+          </p>
+
+          <table class="w-full border-collapse border border-neutral-900 text-xs sm:text-sm mb-6">
+            <tbody>
+              <tr class="border-b border-neutral-400">
+                <th class="bg-neutral-100 text-left px-3 py-2.5 w-1/3 border-r border-neutral-400 font-bold">許可種別</th>
+                <td id="permit-type-cell" class="px-3 py-2.5 font-bold"></td>
+              </tr>
+              <tr class="border-b border-neutral-400">
+                <th class="bg-neutral-100 text-left px-3 py-2.5 border-r border-neutral-400 font-bold">品名</th>
+                <td id="permit-name-cell" class="px-3 py-2.5 font-bold"></td>
+              </tr>
+              <tr class="border-b border-neutral-400">
+                <th class="bg-neutral-100 text-left px-3 py-2.5 border-r border-neutral-400 font-bold">品目区分</th>
+                <td id="permit-category-cell" class="px-3 py-2.5"></td>
+              </tr>
+              <tr class="border-b border-neutral-400">
+                <th class="bg-neutral-100 text-left px-3 py-2.5 border-r border-neutral-400 font-bold">許可金額</th>
+                <td id="permit-price-cell" class="px-3 py-2.5 font-mono-code font-bold"></td>
+              </tr>
+              <tr id="permit-saving-row" class="hidden border-b border-neutral-400">
+                <th class="bg-neutral-100 text-left px-3 py-2.5 border-r border-neutral-400 font-bold align-top">誓約した節約計画</th>
+                <td class="px-3 py-2.5">
+                  <div id="permit-saving-plan-cell" class="whitespace-pre-wrap leading-relaxed"></div>
+                  <div class="mt-1.5 font-mono-code text-xs font-bold text-neutral-700">
+                    節約見込み額：<span id="permit-saving-amount-cell"></span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="text-right text-xs font-serif-jp text-neutral-700 mb-6">
+            購買統制局 審査課 印
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-4 border-t border-neutral-300">
+            <button onclick="resetToForm()" class="px-6 py-2.5 bg-neutral-900 text-white text-xs sm:text-sm font-bold hover:bg-neutral-800">
+              新規申請へ戻る
+            </button>
+            <button onclick="switchTab('history')" class="px-6 py-2.5 border border-neutral-900 text-neutral-900 text-xs sm:text-sm font-bold hover:bg-neutral-100">
+              許可証・履歴一覧を見る
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         タブ2: 保留リスト（審査記録簿）
+         ========================================================= -->
+    <section id="section-pending" class="hidden space-y-4">
+      <div class="bg-white border border-neutral-900 p-5 sm:p-6">
+        <div class="border-b-2 border-neutral-900 pb-3 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">保留リスト（審査記録簿）</h2>
+            <p class="text-xs text-neutral-600 mt-0.5">却下・保留された品目の記録です。前回申請から7日以上経過すると再申請が可能です（過去60日以内の記録のみ有効）。</p>
+          </div>
+          <span class="font-mono-code text-xs text-neutral-500">LEDGER-02</span>
+        </div>
+
+        <div id="pending-empty" class="hidden py-10 text-center text-sm text-neutral-500 border border-dashed border-neutral-300">
+          現在、保留中の申請記録はありません。
+        </div>
+
+        <!-- デスクトップ向けテーブル / モバイル向けカードリスト -->
+        <div id="pending-list-container" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         タブ3: 許可証・履歴
+         ========================================================= -->
+    <section id="section-history" class="hidden space-y-4">
+      <div class="bg-white border border-neutral-900 p-5 sm:p-6">
+        <div class="border-b-2 border-neutral-900 pb-3 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">発行済み許可証・履歴</h2>
+            <p class="text-xs text-neutral-600 mt-0.5">過去に発行された「即時許可」および「条件付許可」の記録です。各行から許可証の詳細を閲覧できます。</p>
+          </div>
+          <span class="font-mono-code text-xs text-neutral-500">ARCHIVE-03</span>
+        </div>
+
+        <div id="history-empty" class="hidden py-10 text-center text-sm text-neutral-500 border border-dashed border-neutral-300">
+          発行済みの許可証はありません。
+        </div>
+
+        <div id="history-list-container" class="space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 断念確認モーダル（alert / confirm 不使用） -->
+  <div id="modal-giveup" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-neutral-900 max-w-md w-full p-6">
+      <div class="text-xs font-mono-code text-neutral-500 mb-1">CONFIRMATION</div>
+      <h3 class="text-base font-bold border-b border-neutral-900 pb-2 mb-4">購入断念の記録</h3>
+      <p id="modal-giveup-text" class="text-sm text-neutral-800 leading-relaxed mb-6"></p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeGiveUpModal()" class="px-4 py-2 border border-neutral-400 text-xs font-bold text-neutral-700 hover:bg-neutral-100">
+          キャンセル
+        </button>
+        <button onclick="confirmGiveUp()" class="px-5 py-2 bg-neutral-900 text-white text-xs font-bold hover:bg-neutral-800">
+          断念を確定し、防衛額に計上する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 許可証詳細モーダル（履歴閲覧用） -->
+  <div id="modal-permit-detail" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border-2 border-neutral-900 max-w-2xl w-full p-5 sm:p-8 my-8">
+      <div class="flex items-start justify-between border-b-2 border-neutral-900 pb-3 mb-4">
+        <div>
+          <div class="text-[11px] font-mono-code text-neutral-500">ARCHIVE RECORD</div>
+          <h3 id="modal-permit-title" class="text-lg font-serif-jp font-bold">購入許可証（写）</h3>
+        </div>
+        <div id="modal-permit-stamp" class="official-stamp text-xs sm:text-sm"></div>
+      </div>
+      <div id="modal-permit-body" class="text-xs sm:text-sm space-y-3 mb-6"></div>
+      <div class="flex justify-end">
+        <button onclick="closePermitModal()" class="px-6 py-2 bg-neutral-900 text-white text-xs font-bold hover:bg-neutral-800">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- フッター（検証用日付操作ツール） -->
+  <footer class="bg-neutral-200 border-t border-neutral-400 mt-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-neutral-700">
+      <div class="font-mono-code">
+        購買統制局 購入審査システム / ローカル保存（localStorage）
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="footer-date-status" class="font-mono-code text-[11px] text-neutral-600 mr-1">基準日: ----/--/--</span>
+        <button onclick="shiftSystemDate(7)" class="px-2.5 py-1.5 bg-white border border-neutral-500 text-[11px] font-bold hover:bg-neutral-900 hover:text-white transition-colors">
+          検証用：システム日付を+7日進める
+        </button>
+        <button onclick="resetSystemDate()" class="px-2.5 py-1.5 bg-white border border-neutral-500 text-[11px] font-bold hover:bg-neutral-900 hover:text-white transition-colors">
+          検証用：日付を現在に戻す
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * 購買統制局 購入審査システム - アプリケーションロジック
+     * =========================================================================
+     */
+
+    // localStorage キー定義
+    const STORAGE_KEYS = {
+      PENDING: 'pcb_pending_list_v1',
+      APPROVED: 'pcb_approved_list_v1',
+      SAVED_TOTAL: 'pcb_saved_total_v1',
+      DAY_OFFSET: 'pcb_day_offset_v1'
+    };
+
+    // 品目区分マスター
+    const CATEGORIES = {
+      daily:    { label: '日用品・消耗品の補充', group: 'special', question: '在庫が完全に切れている、または数日以内に切れますか？' },
+      broken:   { label: '壊れた必需品の買い替え', group: 'special', question: '修理不可能、または修理費より買い替えの方が安価ですか？' },
+      deadline: { label: '仕事・冠婚葬祭など期限付き必須品', group: 'special', question: '明確な期限があり、購入以外の回避手段がありませんか？' },
+      medical:  { label: '医療・薬・衛生用品', group: 'special', question: '健康維持・治療のために現在必要ですか？' },
+      fashion:  { label: '衣類・ファッション', group: 'general' },
+      gadget:   { label: 'ガジェット・家電', group: 'general' },
+      hobby:    { label: '趣味・娯楽・推し活', group: 'general' },
+      food:     { label: '食品・嗜好品（お菓子・外食等）', group: 'general' },
+      interior: { label: '雑貨・インテリア', group: 'general' },
+      other:    { label: 'その他', group: 'general' }
+    };
+
+    // 一次審査（尋問）質問リスト：ngAnswer が 'yes' または 'no' で即却下
+    const INTERROGATION_QUESTIONS = [
+      {
+        text: '現在所有しているもので代用することは可能ですか？',
+        ngAnswer: 'yes',
+        rejectMsg: '既存品で代用可能です。必要ありません。今あるものを整理してからです。'
+      },
+      {
+        text: 'それを保管する具体的な場所・スペースは現在空いていますか？',
+        ngAnswer: 'no',
+        rejectMsg: '保管場所が確保されていません。今あるものを整理してからです。'
+      },
+      {
+        text: '購入しない場合、現在の生活に具体的な支障が発生しますか？',
+        ngAnswer: 'no',
+        rejectMsg: '生活に支障がないものは必需品ではありません。必要ありません。'
+      },
+      {
+        text: '1週間後、あるいは来月まで購入を延期することは可能ですか？',
+        ngAnswer: 'yes',
+        rejectMsg: '緊急性が認められません。今すぐ購入する必要はありません。'
+      },
+      {
+        text: '維持・管理にかかる手間や追加コストを把握し、許容できますか？',
+        ngAnswer: 'no',
+        rejectMsg: '管理能力を超過する所有物は負債です。却下します。'
+      }
+    ];
+
+    // 二次審査（言い訳チェック）NGワード辞書
+    const NG_WORD_RULES = [
+      {
+        category: '価格・お得感系',
+        words: ['セール', '安い', 'お得', '割引', 'ポイント', '送料無料', '半額', '値下げ', 'コスパ', 'タイムセール', 'クーポン', '特価'],
+        rejectMsg: '買わなければ100%オフです。価格の安さは必要性の証明になりません。必要ありません。'
+      },
+      {
+        category: '焦り・希少性系',
+        words: ['限定', '今だけ', '残りわずか', '完売', '売り切れ', '流行', 'バズ', '話題', '新作', 'ラスト', '再販', '予約', '希少'],
+        rejectMsg: '希少性や流行は必要性の根拠になりません。焦燥感による申請は却下します。'
+      },
+      {
+        category: '感情・ストレス系',
+        words: ['ご褒美', 'ストレス', '疲れ', '気分', 'なんとなく', '可愛い', 'かわいい', 'かっこいい', 'モチベ', '癒し', '欲しい', 'ほしい', '一目惚れ', '推し', 'テンション', '頑張った', '楽しみ'],
+        rejectMsg: '感情の穴埋めは消費で解決しません。休息または別の手段をとってください。却下します。'
+      },
+      {
+        category: '未来の妄想系',
+        words: ['いつか', 'あれば便利', 'たぶん', 'きっと', 'これから', '始める', '勉強', '成長', '使うかも', 'かも', '便利そう', '良さそう', '使えそう', '将来'],
+        rejectMsg: '「いつか」や仮定に基づく購入は認められません。今あるものを整理してからです。'
+      },
+      {
+        category: '他者比較系',
+        words: ['みんな', '友達', 'SNS', 'インスタ', 'Twitter', 'YouTube', 'おすすめ', 'レビュー', '評価', '評判', '人気'],
+        rejectMsg: '他者の所有状況や評価はあなたの必要性とは無関係です。却下します。'
+      }
+    ];
+
+    // アプリケーション状態
+    let state = {
+      pendingList: [],
+      approvedList: [],
+      savedTotal: 0,
+      dayOffset: 0,
+      // 現在の審査セッション
+      session: null,
+      // 断念モーダル対象ID
+      giveUpTargetId: null
+    };
+
+    /**
+     * =========================================================================
+     * ユーティリティ関数（日付・フォーマット・エスケープ・ストレージ）
+     * =========================================================================
+     */
+
+    // 検証用オフセットを加味した「現在のシステム基準日（00:00:00）」を取得
+    function getSystemDate() {
+      const now = new Date();
+      const shifted = new Date(now.getFullYear(), now.getMonth(), now.getDate() + state.dayOffset);
+      return shifted;
+    }
+
+    // YYYY/MM/DD 形式へ変換
+    function formatDate(dateObj) {
+      const d = (dateObj instanceof Date) ? dateObj : parseDateStr(dateObj);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}/${m}/${day}`;
+    }
+
+    // 保存用 YYYY-MM-DD 形式
+    function toISODateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const day = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    // YYYY-MM-DD 文字列をローカル日付オブジェクトへ変換
+    function parseDateStr(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    // 2つの日付間の経過日数（dateB - dateA）
+    function diffDays(dateStrA, dateObjB) {
+      const a = (dateStrA instanceof Date) ? dateStrA : parseDateStr(dateStrA);
+      const b = (dateObjB instanceof Date) ? dateObjB : parseDateStr(dateObjB);
+      const msPerDay = 1000 * 60 * 60 * 24;
+      return Math.floor((b.getTime() - a.getTime()) / msPerDay);
+    }
+
+    // 日数加算したDateオブジェクトを返す
+    function addDays(dateStr, days) {
+      const d = (dateStr instanceof Date) ? new Date(dateStr) : parseDateStr(dateStr);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    // 金額フォーマット
+    function formatYen(amount) {
+      return Number(amount || 0).toLocaleString('ja-JP');
+    }
+
+    // HTMLエスケープ（XSS対策）
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 受付番号生成
+    function generatePermitNo() {
+      const d = getSystemDate();
+      const ymd = toISODateStr(d).replace(/-/g, '');
+      const rand = String(Math.floor(1000 + Math.random() * 9000));
+      return `PCB-${ymd}-${rand}`;
+    }
+
+    // 過去60日（2ヶ月）以内の有効な申請履歴を抽出
+    function getValidHistory(historyArr) {
+      const today = getSystemDate();
+      return (historyArr || []).filter(dateStr => {
+        const elapsed = diffDays(dateStr, today);
+        return elapsed >= 0 && elapsed <= 60;
+      });
+    }
+
+    // データの読み込み
+    function loadData() {
+      try {
+        const p = localStorage.getItem(STORAGE_KEYS.PENDING);
+        const a = localStorage.getItem(STORAGE_KEYS.APPROVED);
+        const s = localStorage.getItem(STORAGE_KEYS.SAVED_TOTAL);
+        const o = localStorage.getItem(STORAGE_KEYS.DAY_OFFSET);
+        state.pendingList = p ? JSON.parse(p) : [];
+        state.approvedList = a ? JSON.parse(a) : [];
+        state.savedTotal = s ? Number(s) : 0;
+        state.dayOffset = o ? Number(o) : 0;
+      } catch (err) {
+        console.error('ストレージ読み込みエラー:', err);
+        state.pendingList = [];
+        state.approvedList = [];
+        state.savedTotal = 0;
+        state.dayOffset = 0;
+      }
+    }
+
+    // データの保存
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PENDING, JSON.stringify(state.pendingList));
+        localStorage.setItem(STORAGE_KEYS.APPROVED, JSON.stringify(state.approvedList));
+        localStorage.setItem(STORAGE_KEYS.SAVED_TOTAL, String(state.savedTotal));
+        localStorage.setItem(STORAGE_KEYS.DAY_OFFSET, String(state.dayOffset));
+      } catch (err) {
+        console.error('ストレージ保存エラー:', err);
+        showNotice('ブラウザの保存領域への書き込みに失敗しました。');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * UI更新・タブ切替・システム通知
+     * =========================================================================
+     */
+
+    function updateHeaderAndSummary() {
+      const today = getSystemDate();
+      const formatted = formatDate(today);
+      document.getElementById('header-date').textContent = formatted;
+      document.getElementById('footer-date-status').textContent = `基準日: ${formatted}`;
+
+      const shiftEl = document.getElementById('header-date-shift');
+      if (state.dayOffset !== 0) {
+        shiftEl.textContent = `[検証モード: ${state.dayOffset > 0 ? '+' : ''}${state.dayOffset}日]`;
+        shiftEl.classList.remove('hidden');
+      } else {
+        shiftEl.classList.add('hidden');
+      }
+
+      document.getElementById('summary-pending').textContent = state.pendingList.length;
+      document.getElementById('summary-approved').textContent = state.approvedList.length;
+      document.getElementById('summary-saved').textContent = formatYen(state.savedTotal);
+      document.getElementById('tab-pending-badge').textContent = state.pendingList.length;
+    }
+
+    function showNotice(msg) {
+      document.getElementById('system-notice-text').textContent = msg;
+      document.getElementById('system-notice').classList.remove('hidden');
+    }
+
+    function hideNotice() {
+      document.getElementById('system-notice').classList.add('hidden');
+    }
+
+    function switchTab(tabName) {
+      hideNotice();
+      const sections = ['apply', 'pending', 'history'];
+      sections.forEach(name => {
+        const sec = document.getElementById(`section-${name}`);
+        const btn = document.getElementById(`tab-btn-${name}`);
+        if (name === tabName) {
+          sec.classList.remove('hidden');
+          btn.classList.add('border-neutral-900', 'bg-white', 'text-neutral-900', 'font-bold');
+          btn.classList.remove('border-transparent', 'text-neutral-600', 'font-medium');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('border-neutral-900', 'bg-white', 'text-neutral-900', 'font-bold');
+          btn.classList.add('border-transparent', 'text-neutral-600', 'font-medium');
+        }
+      });
+
+      if (tabName === 'pending') renderPendingList();
+      if (tabName === 'history') renderHistoryList();
+    }
+
+    function showApplySubView(viewId) {
+      const views = ['view-form', 'view-special', 'view-interrogation', 'view-excuse', 'view-conditional', 'view-verdict', 'view-permit'];
+      views.forEach(id => {
+        const el = document.getElementById(id);
+        if (id === viewId) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetToForm() {
+      state.session = null;
+      document.getElementById('application-form').reset();
+      document.getElementById('similar-warning').classList.add('hidden');
+      showApplySubView('view-form');
+    }
+
+    /**
+     * =========================================================================
+     * 新規申請・類似品目チェック
+     * =========================================================================
+     */
+
+    function checkSimilarItems(rawValue) {
+      const q = rawValue.trim().toLowerCase();
+      const warnBox = document.getElementById('similar-warning');
+      const listEl = document.getElementById('similar-list');
+
+      if (q.length < 2) {
+        warnBox.classList.add('hidden');
+        return;
+      }
+
+      const matches = state.pendingList.filter(item => {
+        const nameLower = item.name.toLowerCase();
+        return nameLower.includes(q) || q.includes(nameLower);
+      });
+
+      if (matches.length === 0) {
+        warnBox.classList.add('hidden');
+        return;
+      }
+
+      listEl.innerHTML = matches.map(item => {
+        const validCount = getValidHistory(item.history).length;
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-neutral-300 px-2.5 py-1.5">
+            <div>
+              <span class="font-bold text-neutral-900">${escapeHtml(item.name)}</span>
+              <span class="font-mono-code text-neutral-600 ml-2">¥${formatYen(item.price)} / 有効${validCount}回</span>
+            </div>
+            <button type="button" onclick="startReapply('${item.id}')" class="px-2.5 py-1 bg-neutral-900 text-white text-[11px] font-bold hover:bg-neutral-700">
+              この記録から再申請する
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      warnBox.classList.remove('hidden');
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      hideNotice();
+
+      const name = document.getElementById('input-name').value.trim();
+      const price = Number(document.getElementById('input-price').value);
+      const category = document.getElementById('input-category').value;
+
+      if (!name || !price || price < 1 || !category || !CATEGORIES[category]) {
+        showNotice('必須項目が正しく入力されていません。');
+        return;
+      }
+
+      const catInfo = CATEGORIES[category];
+
+      // 新規審査セッション初期化
+      state.session = {
+        pendingId: null, // 新規申請
+        name,
+        price,
+        category,
+        isReapply: false,
+        priorValidCount: 0,
+        lastDateStr: null,
+        qIndex: 0,
+        excuseText: ''
+      };
+
+      if (catInfo.group === 'special') {
+        startSpecialCheck();
+      } else {
+        startInterrogation();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 特例・必需品区分の審査
+     * =========================================================================
+     */
+
+    function startSpecialCheck() {
+      const s = state.session;
+      const catInfo = CATEGORIES[s.category];
+      document.getElementById('special-item-meta').textContent =
+        `申請品目：${s.name} ｜ 金額：¥${formatYen(s.price)} ｜ 区分：${catInfo.label}`;
+      document.getElementById('special-question-text').textContent = catInfo.question;
+      showApplySubView('view-special');
+    }
+
+    function answerSpecial(isYes) {
+      const s = state.session;
+      if (!s) return;
+
+      if (isYes) {
+        // 即時許可証発行
+        const permit = {
+          id: 'perm_' + Date.now(),
+          permitNo: generatePermitNo(),
+          name: s.name,
+          price: s.price,
+          category: s.category,
+          type: '即時許可',
+          approvedAt: toISODateStr(getSystemDate()),
+          reason: '特例・必需品区分の要件を満たしたため即時許可',
+          savingPlan: '',
+          savingAmount: 0
+        };
+        state.approvedList.unshift(permit);
+        saveData();
+        updateHeaderAndSummary();
+        renderPermitView(permit);
+      } else {
+        // 却下（特例要件未達）
+        renderVerdictView({
+          stamp: '却下',
+          title: '特例審査結果通知書',
+          message: '特例要件を満たしていません。必要ありません。',
+          submessage: '必需品としての緊急性・不可欠性が確認できないため、購入は認められません。'
+        });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 一般審査：再申請の入口（7日冷却チェック）
+     * =========================================================================
+     */
+
+    function startReapply(pendingId) {
+      const item = state.pendingList.find(i => i.id === pendingId);
+      if (!item) return;
+
+      switchTab('apply');
+
+      const today = getSystemDate();
+      // 冷却期間の基準となる最終審査日（lastReviewDate があればそれを使用、なければ history の末尾）
+      const lastDateStr = item.lastReviewDate || item.history[item.history.length - 1];
+      const elapsed = diffDays(lastDateStr, today);
+
+      state.session = {
+        pendingId: item.id,
+        name: item.name,
+        price: item.price,
+        category: item.category,
+        isReapply: true,
+        priorValidCount: getValidHistory(item.history).length,
+        lastDateStr: lastDateStr,
+        qIndex: 0,
+        excuseText: ''
+      };
+
+      // 7日未満なら門前払い（カウント加算なし）
+      if (elapsed < 7) {
+        const nextDateStr = formatDate(addDays(lastDateStr, 7));
+        renderVerdictView({
+          stamp: '却下',
+          title: '冷却期間中につき受付拒否',
+          message: `前回の申請（${formatDate(lastDateStr)}）から${Math.max(0, elapsed)}日しか経過していません。冷却期間（7日間）中です。再申請は ${nextDateStr} 以降に可能です。却下します。`,
+          submessage: 'この申請はカウントに加算されません。期間満了まで待機してください。'
+        });
+        return;
+      }
+
+      // 7日以上経過していれば尋問フェーズへ
+      startInterrogation();
+    }
+
+    /**
+     * =========================================================================
+     * 一般審査 フェーズ1：尋問（1問ずつY/N、NGで即終了）
+     * =========================================================================
+     */
+
+    function startInterrogation() {
+      const s = state.session;
+      s.qIndex = 0;
+
+      const catLabel = CATEGORIES[s.category]?.label || s.category;
+      document.getElementById('interrogation-item-meta').textContent =
+        `申請品目：${s.name} ｜ 金額：¥${formatYen(s.price)} ｜ 区分：${catLabel}`;
+
+      const warnBanner = document.getElementById('reapply-warning-banner');
+      if (s.isReapply) {
+        const currentAttempt = s.priorValidCount + 1;
+        warnBanner.textContent = `【再申請確認】${formatDate(s.lastDateStr)} にも同一品目の申請履歴があります（過去2ヶ月間で現在${currentAttempt}回目）。本当に必要ですか？`;
+        warnBanner.classList.remove('hidden');
+      } else {
+        warnBanner.classList.add('hidden');
+      }
+
+      renderCurrentQuestion();
+      showApplySubView('view-interrogation');
+    }
+
+    function renderCurrentQuestion() {
+      const s = state.session;
+      const total = INTERROGATION_QUESTIONS.length;
+      const q = INTERROGATION_QUESTIONS[s.qIndex];
+
+      document.getElementById('interrogation-progress').textContent = `尋問 ${s.qIndex + 1} / ${total}`;
+      document.getElementById('interrogation-bar').style.width = `${((s.qIndex + 1) / total) * 100}%`;
+      document.getElementById('interrogation-question-text').textContent = q.text;
+    }
+
+    function answerInterrogation(choice) {
+      const s = state.session;
+      if (!s) return;
+      const q = INTERROGATION_QUESTIONS[s.qIndex];
+
+      // NG選択肢を選んだ場合、即座に審査終了・却下
+      if (choice === q.ngAnswer) {
+        handleGeneralRejection(q.rejectMsg, null);
+        return;
+      }
+
+      // 次の質問へ、または二次審査（言い訳フェーズ）へ
+      s.qIndex++;
+      if (s.qIndex < INTERROGATION_QUESTIONS.length) {
+        renderCurrentQuestion();
+      } else {
+        startExcusePhase();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 一般審査 フェーズ2：言い訳審査（自由記述＋NGワード判定）
+     * =========================================================================
+     */
+
+    function startExcusePhase() {
+      const s = state.session;
+      const catLabel = CATEGORIES[s.category]?.label || s.category;
+      document.getElementById('excuse-item-meta').textContent =
+        `申請品目：${s.name} ｜ 金額：¥${formatYen(s.price)} ｜ 区分：${catLabel}`;
+
+      const warnBanner = document.getElementById('excuse-reapply-banner');
+      if (s.isReapply) {
+        const currentAttempt = s.priorValidCount + 1;
+        warnBanner.textContent = `【再申請確認】${formatDate(s.lastDateStr)} にも同一品目の申請履歴があります（過去2ヶ月間で現在${currentAttempt}回目）。本当に必要ですか？`;
+        warnBanner.classList.remove('hidden');
+      } else {
+        warnBanner.classList.add('hidden');
+      }
+
+      const textarea = document.getElementById('input-excuse');
+      textarea.value = '';
+      document.getElementById('excuse-char-count').textContent = '0 文字';
+      showApplySubView('view-excuse');
+    }
+
+    // 文字数カウントのリアルタイム表示
+    document.getElementById('input-excuse').addEventListener('input', function () {
+      document.getElementById('excuse-char-count').textContent = `${this.value.trim().length} 文字`;
+    });
+
+    function submitExcuse(e) {
+      e.preventDefault();
+      const s = state.session;
+      if (!s) return;
+
+      const text = document.getElementById('input-excuse').value.trim();
+
+      // 1. 文字数不足チェック
+      if (text.length < 10) {
+        handleGeneralRejection('理由の記述が不十分です。必要性を説明できないものは却下します。', '文字数不足（10文字未満）');
+        return;
+      }
+
+      // 2. NGワード辞書チェック（大文字・小文字区別なし）
+      const lowerText = text.toLowerCase();
+      for (const rule of NG_WORD_RULES) {
+        for (const word of rule.words) {
+          if (lowerText.includes(word.toLowerCase())) {
+            handleGeneralRejection(rule.rejectMsg, `検出された不適切語句：「${word}」（${rule.category}）`);
+            return;
+          }
+        }
+      }
+
+      // 尋問・言い訳ともに突破
+      s.excuseText = text;
+
+      // 3回目（過去60日以内に既に2回有効記録があり、今回が3回目）なら条件付き許可フェーズへ
+      if (s.isReapply && s.priorValidCount >= 2) {
+        startConditionalPhase();
+      } else {
+        // 初回・2回目は正当理由であっても保留（冷却期間設定）
+        const todayStr = toISODateStr(getSystemDate());
+        const record = recordPendingAttempt(s, todayStr, true);
+        const validCount = getValidHistory(record.history).length;
+        const nextDateStr = formatDate(addDays(todayStr, 7));
+
+        renderVerdictView({
+          stamp: '保留',
+          stampBlack: true,
+          title: '審査結果通知書（保留・冷却期間設定）',
+          message: '即時購入の緊急性は認められませんでした。記録を保存し、冷却期間（7日間）を設定します。',
+          submessage: `現在の有効申請回数：${validCount} / 3 回（過去2ヶ月以内）。次回再申請可能日：${nextDateStr} 以降。`
+        });
+      }
+    }
+
+    /**
+     * 一般審査での却下処理（尋問NG または NGワード検知）
+     */
+    function handleGeneralRejection(mainMessage, detectedDetail) {
+      const s = state.session;
+      const todayStr = toISODateStr(getSystemDate());
+      const nextDateStr = formatDate(addDays(todayStr, 7));
+
+      // 3回目の挑戦で却下された場合は、有効カウントを増やさず（2回のまま維持）、冷却期間のみ7日間再設定する
+      if (s.isReapply && s.priorValidCount >= 2) {
+        recordPendingAttempt(s, todayStr, false);
+        renderVerdictView({
+          stamp: '却下',
+          title: '審査結果通知書（3回目却下）',
+          detectedDetail,
+          message: mainMessage,
+          submessage: `3回目の申請ですが、正当な理由が認められません。却下します。再申請は再度7日間の冷却期間後（${nextDateStr} 以降）となります。`
+        });
+        return;
+      }
+
+      // 初回・2回目の却下は保留リストへ記録・カウント加算
+      const record = recordPendingAttempt(s, todayStr, true);
+      const validCount = getValidHistory(record.history).length;
+
+      renderVerdictView({
+        stamp: '却下',
+        title: '審査結果通知書',
+        detectedDetail,
+        message: mainMessage,
+        submessage: `本品目を審査記録簿（保留リスト）に記録しました（有効申請回数：${validCount} / 3 回）。再申請は ${nextDateStr} 以降に可能です。`
+      });
+    }
+
+    /**
+     * 保留リストへの記録・更新
+     * @param {Object} session
+     * @param {string} todayStr YYYY-MM-DD
+     * @param {boolean} incrementHistory trueなら有効履歴に日付を追加
+     */
+    function recordPendingAttempt(session, todayStr, incrementHistory) {
+      let item = null;
+      if (session.pendingId) {
+        item = state.pendingList.find(i => i.id === session.pendingId);
+      }
+
+      if (item) {
+        if (incrementHistory) {
+          item.history.push(todayStr);
+        }
+        item.lastReviewDate = todayStr;
+        item.price = session.price;
+      } else {
+        item = {
+          id: 'pend_' + Date.now(),
+          name: session.name,
+          price: session.price,
+          category: session.category,
+          history: incrementHistory ? [todayStr] : [],
+          lastReviewDate: todayStr,
+          createdAt: todayStr
+        };
+        state.pendingList.unshift(item);
+      }
+
+      saveData();
+      updateHeaderAndSummary();
+      return item;
+    }
+
+    /**
+     * =========================================================================
+     * 一般審査 フェーズ3：条件付き許可（節約計画の誓約）
+     * =========================================================================
+     */
+
+    function startConditionalPhase() {
+      const s = state.session;
+      const catLabel = CATEGORIES[s.category]?.label || s.category;
+      document.getElementById('conditional-item-meta').textContent =
+        `申請品目：${s.name} ｜ 金額：¥${formatYen(s.price)} ｜ 区分：${catLabel} ｜ 申請回数：3回目（審査通過）`;
+      document.getElementById('required-saving-label').textContent = `¥${formatYen(s.price)}`;
+      document.getElementById('input-saving-plan').value = '';
+      document.getElementById('input-saving-amount').value = '';
+      document.getElementById('input-saving-amount').min = s.price;
+      document.getElementById('input-pledge-check').checked = false;
+      document.getElementById('saving-error-msg').classList.add('hidden');
+
+      showApplySubView('view-conditional');
+    }
+
+    function submitConditionalPledge(e) {
+      e.preventDefault();
+      const s = state.session;
+      if (!s) return;
+
+      const plan = document.getElementById('input-saving-plan').value.trim();
+      const savingAmount = Number(document.getElementById('input-saving-amount').value);
+      const checked = document.getElementById('input-pledge-check').checked;
+      const errEl = document.getElementById('saving-error-msg');
+
+      if (plan.length < 10) {
+        errEl.textContent = '節約計画は10文字以上で具体的に記述してください。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!savingAmount || savingAmount < s.price) {
+        errEl.textContent = `節約見込み額は購入金額（¥${formatYen(s.price)}）以上である必要があります。`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!checked) {
+        errEl.textContent = '誓約事項への同意が必要です。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+
+      // 条件付許可証の発行
+      const permit = {
+        id: 'perm_' + Date.now(),
+        permitNo: generatePermitNo(),
+        name: s.name,
+        price: s.price,
+        category: s.category,
+        type: '条件付許可',
+        approvedAt: toISODateStr(getSystemDate()),
+        reason: s.excuseText,
+        savingPlan: plan,
+        savingAmount: savingAmount
+      };
+
+      // 保留リストから削除し、許可履歴へ追加
+      if (s.pendingId) {
+        state.pendingList = state.pendingList.filter(i => i.id !== s.pendingId);
+      }
+      state.approvedList.unshift(permit);
+      saveData();
+      updateHeaderAndSummary();
+
+      renderPermitView(permit);
+    }
+
+    /**
+     * =========================================================================
+     * 結果表示（却下・保留画面 / 許可証画面）
+     * =========================================================================
+     */
+
+    function renderVerdictView({ stamp, stampBlack = false, title, detectedDetail = null, message, submessage = '' }) {
+      const s = state.session;
+      const catLabel = CATEGORIES[s.category]?.label || s.category;
+
+      document.getElementById('verdict-title').textContent = title;
+      const stampEl = document.getElementById('verdict-stamp');
+      stampEl.textContent = stamp;
+      if (stampBlack) {
+        stampEl.classList.add('official-stamp-black');
+      } else {
+        stampEl.classList.remove('official-stamp-black');
+      }
+
+      document.getElementById('verdict-item-meta').textContent =
+        `申請品目：${s.name} ｜ 金額：¥${formatYen(s.price)} ｜ 区分：${catLabel}`;
+
+      const ngBox = document.getElementById('verdict-ng-word-box');
+      if (detectedDetail) {
+        ngBox.textContent = detectedDetail;
+        ngBox.classList.remove('hidden');
+      } else {
+        ngBox.classList.add('hidden');
+      }
+
+      document.getElementById('verdict-message').textContent = message;
+      document.getElementById('verdict-submessage').textContent = submessage;
+
+      showApplySubView('view-verdict');
+    }
+
+    function renderPermitView(permit) {
+      const catLabel = CATEGORIES[permit.category]?.label || permit.category;
+      document.getElementById('permit-doc-title').textContent =
+        permit.type === '条件付許可' ? '条件付購入許可証' : '即時購入許可証';
+      document.getElementById('permit-no').textContent = permit.permitNo;
+      document.getElementById('permit-date').textContent = formatDate(permit.approvedAt);
+      document.getElementById('permit-stamp').textContent = permit.type;
+
+      document.getElementById('permit-type-cell').textContent = permit.type;
+      document.getElementById('permit-name-cell').textContent = permit.name;
+      document.getElementById('permit-category-cell').textContent = catLabel;
+      document.getElementById('permit-price-cell').textContent = `¥${formatYen(permit.price)}`;
+
+      const savingRow = document.getElementById('permit-saving-row');
+      if (permit.type === '条件付許可') {
+        document.getElementById('permit-saving-plan-cell').textContent = permit.savingPlan;
+        document.getElementById('permit-saving-amount-cell').textContent = `¥${formatYen(permit.savingAmount)}`;
+        savingRow.classList.remove('hidden');
+      } else {
+        savingRow.classList.add('hidden');
+      }
+
+      showApplySubView('view-permit');
+    }
+
+    /**
+     * =========================================================================
+     * タブ2：保留リスト（審査記録簿）の描画と断念処理
+     * =========================================================================
+     */
+
+    function renderPendingList() {
+      const container = document.getElementById('pending-list-container');
+      const emptyEl = document.getElementById('pending-empty');
+
+      if (state.pendingList.length === 0) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      const today = getSystemDate();
+
+      container.innerHTML = state.pendingList.map(item => {
+        const validHistory = getValidHistory(item.history);
+        const expiredCount = item.history.length - validHistory.length;
+        const lastDateStr = item.lastReviewDate || item.history[item.history.length - 1];
+        const elapsed = diffDays(lastDateStr, today);
+        const canReapply = elapsed >= 7;
+        const nextDateStr = formatDate(addDays(lastDateStr, 7));
+        const catLabel = CATEGORIES[item.category]?.label || item.category;
+
+        const statusBadge = canReapply
+          ? `<span class="inline-block px-2 py-0.5 text-[11px] font-bold bg-neutral-900 text-white">再申請可</span>`
+          : `<span class="inline-block px-2 py-0.5 text-[11px] font-bold bg-neutral-200 text-neutral-700">冷却期間中（あと${Math.max(1, 7 - elapsed)}日）</span>`;
+
+        const expiredNote = expiredCount > 0
+          ? `<span class="text-[11px] text-neutral-500 ml-1">（60日超過失効: ${expiredCount}件）</span>`
+          : '';
+
+        return `
+          <div class="border border-neutral-400 p-4 bg-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-sm sm:text-base text-neutral-900">${escapeHtml(item.name)}</span>
+                <span class="text-[11px] px-1.5 py-0.5 border border-neutral-400 text-neutral-700">${escapeHtml(catLabel)}</span>
+                ${statusBadge}
+              </div>
+              <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono-code text-neutral-700">
+                <span>金額：<strong>¥${formatYen(item.price)}</strong></span>
+                <span>有効申請回数：<strong>${validHistory.length} / 3</strong>${expiredNote}</span>
+                <span>最終申請日：${formatDate(lastDateStr)}</span>
+                <span>次回再申請可能日：${nextDateStr}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-neutral-200">
+              <button onclick="startReapply('${item.id}')" class="flex-1 md:flex-none px-4 py-2 text-xs font-bold border border-neutral-900 ${canReapply ? 'bg-neutral-900 text-white hover:bg-neutral-800' : 'bg-white text-neutral-700 hover:bg-neutral-100'} transition-colors">
+                再申請
+              </button>
+              <button onclick="openGiveUpModal('${item.id}')" class="flex-1 md:flex-none px-4 py-2 text-xs font-bold border border-neutral-400 text-neutral-800 hover:bg-neutral-200 transition-colors">
+                断念（買わない）
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openGiveUpModal(pendingId) {
+      const item = state.pendingList.find(i => i.id === pendingId);
+      if (!item) return;
+      state.giveUpTargetId = pendingId;
+      document.getElementById('modal-giveup-text').textContent =
+        `「${item.name}」（¥${formatYen(item.price)}）の購入を断念し、保留リストから削除しますか？ 金額は累計防衛額に計上されます。`;
+      document.getElementById('modal-giveup').classList.remove('hidden');
+    }
+
+    function closeGiveUpModal() {
+      state.giveUpTargetId = null;
+      document.getElementById('modal-giveup').classList.add('hidden');
+    }
+
+    function confirmGiveUp() {
+      if (!state.giveUpTargetId) return;
+      const item = state.pendingList.find(i => i.id === state.giveUpTargetId);
+      if (!item) {
+        closeGiveUpModal();
+        return;
+      }
+
+      state.pendingList = state.pendingList.filter(i => i.id !== item.id);
+      state.savedTotal += Number(item.price);
+      saveData();
+      updateHeaderAndSummary();
+      renderPendingList();
+      closeGiveUpModal();
+
+      showNotice(`断念を記録しました。¥${formatYen(item.price)}の支出を防衛しました。`);
+    }
+
+    /**
+     * =========================================================================
+     * タブ3：許可証・履歴の描画
+     * =========================================================================
+     */
+
+    function renderHistoryList() {
+      const container = document.getElementById('history-list-container');
+      const emptyEl = document.getElementById('history-empty');
+
+      if (state.approvedList.length === 0) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      container.innerHTML = state.approvedList.map(p => {
+        const catLabel = CATEGORIES[p.category]?.label || p.category;
+        return `
+          <div class="border border-neutral-400 p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono-code text-[11px] px-2 py-0.5 border border-red-800 text-red-800 font-bold">${escapeHtml(p.type)}</span>
+                <span class="font-bold text-sm text-neutral-900">${escapeHtml(p.name)}</span>
+                <span class="text-[11px] text-neutral-600">(${escapeHtml(catLabel)})</span>
+              </div>
+              <div class="flex flex-wrap gap-x-4 text-xs font-mono-code text-neutral-600">
+                <span>受付番号：${escapeHtml(p.permitNo)}</span>
+                <span>発行日：${formatDate(p.approvedAt)}</span>
+                <span>金額：<strong>¥${formatYen(p.price)}</strong></span>
+              </div>
+            </div>
+            <button onclick="openPermitModal('${p.id}')" class="px-4 py-2 border border-neutral-900 text-xs font-bold text-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors shrink-0">
+              許可証を表示
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPermitModal(permitId) {
+      const p = state.approvedList.find(item => item.id === permitId);
+      if (!p) return;
+
+      const catLabel = CATEGORIES[p.category]?.label || p.category;
+      document.getElementById('modal-permit-title').textContent =
+        p.type === '条件付許可' ? '条件付購入許可証（写）' : '即時購入許可証（写）';
+      document.getElementById('modal-permit-stamp').textContent = p.type;
+
+      let savingHtml = '';
+      if (p.type === '条件付許可') {
+        savingHtml = `
+          <div class="border-t border-neutral-300 pt-3">
+            <div class="text-xs font-bold text-neutral-600 mb-1">誓約した節約計画（見込み額：¥${formatYen(p.savingAmount)}）</div>
+            <div class="bg-neutral-100 p-3 border border-neutral-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(p.savingPlan)}</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('modal-permit-body').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono-code text-xs bg-neutral-100 p-3 border border-neutral-300">
+          <div>受付番号：<strong>${escapeHtml(p.permitNo)}</strong></div>
+          <div>発行日：<strong>${formatDate(p.approvedAt)}</strong></div>
+          <div>品名：<strong>${escapeHtml(p.name)}</strong></div>
+          <div>許可金額：<strong>¥${formatYen(p.price)}</strong></div>
+          <div class="sm:col-span-2">品目区分：${escapeHtml(catLabel)}</div>
+        </div>
+        ${savingHtml}
+      `;
+
+      document.getElementById('modal-permit-detail').classList.remove('hidden');
+    }
+
+    function closePermitModal() {
+      document.getElementById('modal-permit-detail').classList.add('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 検証用：システム日付の操作
+     * =========================================================================
+     */
+
+    function shiftSystemDate(days) {
+      state.dayOffset += days;
+      saveData();
+      updateHeaderAndSummary();
+      renderPendingList();
+      showNotice(`検証用：システム基準日を ${formatDate(getSystemDate())}（+${state.dayOffset}日）に進めました。`);
+    }
+
+    function resetSystemDate() {
+      state.dayOffset = 0;
+      saveData();
+      updateHeaderAndSummary();
+      renderPendingList();
+      showNotice(`検証用：システム基準日を現在の日付（${formatDate(getSystemDate())}）に戻しました。`);
+    }
+
+    /**
+     * =========================================================================
+     * 初期化処理
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      updateHeaderAndSummary();
+      renderPendingList();
+      renderHistoryList();
+    });
+  </script>
+</body>
+</html>
