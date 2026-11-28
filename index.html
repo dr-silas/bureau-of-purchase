@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>購買統制局 購入審査システム</title>
   <meta name="robots" content="noindex, nofollow, noarchive">
-  <!-- Tailwind CSS -->
+   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Noto Sans JP, Noto Serif JP, IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +38,7 @@
       padding: 0.25rem 0.75rem;
       transform: rotate(-3deg);
       box-shadow: inset 0 0 0 1px #991b1b;
-      background-color: rgba(255, 255, 255, 0.85);
+      background-color: rgba(255, 255, 255, 0.9);
       user-select: none;
     }
     .official-stamp-black {
@@ -62,39 +62,45 @@
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-neutral-300 pb-3">
         <div>
           <div class="text-[11px] font-mono-code tracking-widest text-neutral-600 uppercase">
-            BUREAU OF PURCHASE CONTROL / SYSTEM VER 2.4
+            BUREAU OF PURCHASE CONTROL / SYSTEM VER 3.0
           </div>
           <h1 class="text-xl sm:text-2xl font-serif-jp font-bold tracking-wider text-neutral-900 mt-0.5">
             購買統制局 購入審査システム
           </h1>
         </div>
         <div class="text-left sm:text-right">
-          <div class="text-xs text-neutral-600">システム基準日</div>
+          <div class="text-xs text-neutral-600">システム基準日時</div>
           <div id="header-date" class="font-mono-code text-sm sm:text-base font-bold text-neutral-900">
             ----/--/--
           </div>
-          <div id="header-date-shift" class="hidden text-[11px] font-mono-code text-red-800 font-semibold">
-            [検証モード: +0日]
+          <div id="header-date-shift" class="hidden inline-block mt-1 px-2 py-0.5 bg-red-50 border border-red-800 text-[11px] font-mono-code text-red-800 font-bold">
+            検証日付適用中 (+0日)
           </div>
         </div>
       </div>
 
       <!-- サマリーバー -->
-      <div class="grid grid-cols-3 divide-x divide-neutral-300 pt-3 text-center sm:text-left">
-        <div class="px-2 sm:px-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-neutral-300 pt-3 text-center sm:text-left">
+        <div class="px-2 sm:px-4 py-1.5 sm:py-0">
           <div class="text-[11px] text-neutral-600">保留中（審査記録）</div>
           <div class="font-mono-code text-lg sm:text-xl font-bold text-neutral-900 mt-0.5">
             <span id="summary-pending">0</span><span class="text-xs font-normal ml-1">件</span>
           </div>
         </div>
-        <div class="px-2 sm:px-4">
+        <div class="px-2 sm:px-4 py-1.5 sm:py-0">
+          <div class="text-[11px] text-neutral-600">先払い節約・積立中</div>
+          <div class="font-mono-code text-lg sm:text-xl font-bold text-neutral-900 mt-0.5">
+            <span id="summary-saving">0</span><span class="text-xs font-normal ml-1">件</span>
+          </div>
+        </div>
+        <div class="px-2 sm:px-4 py-1.5 sm:py-0">
           <div class="text-[11px] text-neutral-600">許可証発行済</div>
           <div class="font-mono-code text-lg sm:text-xl font-bold text-neutral-900 mt-0.5">
             <span id="summary-approved">0</span><span class="text-xs font-normal ml-1">件</span>
           </div>
         </div>
-        <div class="px-2 sm:px-4">
-          <div class="text-[11px] text-neutral-600">断念による累計防衛額</div>
+        <div class="px-2 sm:px-4 py-1.5 sm:py-0">
+          <div class="text-[11px] text-neutral-600">累計防衛額（却下・放棄）</div>
           <div class="font-mono-code text-lg sm:text-xl font-bold text-neutral-900 mt-0.5">
             ¥<span id="summary-saved">0</span>
           </div>
@@ -105,24 +111,29 @@
     <!-- ナビゲーションタブ -->
     <nav class="bg-neutral-100 border-t border-neutral-300">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 flex overflow-x-auto">
-        <button id="tab-btn-apply" onclick="switchTab('apply')" class="tab-btn px-4 sm:px-6 py-3 text-xs sm:text-sm font-bold border-b-2 border-neutral-900 bg-white text-neutral-900 whitespace-nowrap transition-colors">
+        <button id="tab-btn-apply" onclick="switchTab('apply')" class="tab-btn px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold border-b-2 border-neutral-900 bg-white text-neutral-900 whitespace-nowrap transition-colors">
           1. 新規申請・審査
         </button>
-        <button id="tab-btn-pending" onclick="switchTab('pending')" class="tab-btn px-4 sm:px-6 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-neutral-600 hover:text-neutral-900 whitespace-nowrap transition-colors flex items-center gap-2">
-          <span>2. 保留リスト（審査記録簿）</span>
+        <button id="tab-btn-pending" onclick="switchTab('pending')" class="tab-btn px-4 sm:px-5 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-neutral-600 hover:text-neutral-900 whitespace-nowrap transition-colors flex items-center gap-1.5">
+          <span>2. 保留リスト</span>
           <span id="tab-pending-badge" class="font-mono-code text-[11px] px-1.5 py-0.5 bg-neutral-900 text-white">0</span>
         </button>
-        <button id="tab-btn-history" onclick="switchTab('history')" class="tab-btn px-4 sm:px-6 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-neutral-600 hover:text-neutral-900 whitespace-nowrap transition-colors">
-          3. 許可証・履歴
+        <button id="tab-btn-saving" onclick="switchTab('saving')" class="tab-btn px-4 sm:px-5 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-neutral-600 hover:text-neutral-900 whitespace-nowrap transition-colors flex items-center gap-1.5">
+          <span>3. 先払い節約・積立中</span>
+          <span id="tab-saving-badge" class="font-mono-code text-[11px] px-1.5 py-0.5 bg-neutral-700 text-white">0</span>
+        </button>
+        <button id="tab-btn-history" onclick="switchTab('history')" class="tab-btn px-4 sm:px-5 py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-neutral-600 hover:text-neutral-900 whitespace-nowrap transition-colors flex items-center gap-1.5">
+          <span>4. 購入許可リスト</span>
+          <span id="tab-history-badge" class="font-mono-code text-[11px] px-1.5 py-0.5 bg-neutral-500 text-white">0</span>
         </button>
       </div>
     </nav>
   </header>
 
-  <!-- 通知バナー（断念記録・エラー等のシステムメッセージ用） -->
+  <!-- 通知バナー（システムメッセージ用） -->
   <div id="system-notice" class="hidden max-w-5xl w-full mx-auto px-4 sm:px-6 mt-4">
-    <div id="system-notice-box" class="bg-neutral-900 text-white px-4 py-3 text-sm flex items-center justify-between gap-4 border border-neutral-900">
-      <div id="system-notice-text" class="font-medium"></div>
+    <div id="system-notice-box" class="bg-neutral-900 text-white px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-4 border border-neutral-900">
+      <div id="system-notice-text" class="font-medium leading-relaxed"></div>
       <button onclick="hideNotice()" class="text-xs font-mono-code border border-neutral-500 px-2 py-1 hover:bg-neutral-800 shrink-0">閉じる</button>
     </div>
   </div>
@@ -134,30 +145,29 @@
          タブ1: 新規申請・審査
          ========================================================= -->
     <section id="section-apply" class="space-y-6">
-      <!-- 審査ビューコンテナ（ステップごとにJSで表示切替） -->
 
       <!-- STEP 0: 申請フォーム -->
       <div id="view-form" class="bg-white border border-neutral-900 p-5 sm:p-8">
         <div class="border-b-2 border-neutral-900 pb-3 mb-6 flex items-center justify-between">
           <div>
             <h2 class="text-base sm:text-lg font-bold tracking-wide">購入申請書（新規）</h2>
-            <p class="text-xs text-neutral-600 mt-1">購入を希望する品目の情報を正確に入力してください。虚偽の申告は禁止されています。</p>
+            <p class="text-xs text-neutral-600 mt-1">購入を希望する品目の情報を正確に入力してください。金額および区分に応じて審査基準が自動決定されます。</p>
           </div>
           <span class="font-mono-code text-xs text-neutral-500 hidden sm:inline">FORM-01</span>
         </div>
 
         <form id="application-form" onsubmit="handleFormSubmit(event)" class="space-y-5">
-          <!-- 品名 -->
+          <!-- 商品名 -->
           <div>
             <label for="input-name" class="block text-xs font-bold text-neutral-900 mb-1.5">
-              品名 <span class="text-red-800 font-mono-code">[必須]</span>
+              商品名 <span class="text-red-800 font-mono-code">[必須]</span>
             </label>
             <input type="text" id="input-name" required maxlength="80" placeholder="例：ワイヤレスイヤホン、冬用コート、トイレットペーパー"
               oninput="checkSimilarItems(this.value)"
               class="w-full border border-neutral-400 px-3 py-2.5 text-sm bg-white">
             <!-- 類似品目警告 -->
             <div id="similar-warning" class="hidden mt-2 p-3 bg-neutral-100 border-l-4 border-red-800 text-xs">
-              <div class="font-bold text-red-800 mb-1">【警告】類似品目の申請記録が存在します。保留リストから再申請してください。</div>
+              <div class="font-bold text-red-800 mb-1">【警告】類似品目の記録が保留リストに存在します。既存記録から再申請してください。</div>
               <div id="similar-list" class="space-y-1.5 mt-2"></div>
             </div>
           </div>
@@ -170,40 +180,45 @@
             <div class="relative">
               <span class="absolute left-3 top-2.5 text-sm font-mono-code text-neutral-500">¥</span>
               <input type="number" id="input-price" required min="1" max="99999999" placeholder="例：12800"
+                oninput="updateThresholdHint()"
                 class="w-full border border-neutral-400 pl-8 pr-3 py-2.5 text-sm font-mono-code bg-white">
+            </div>
+            <div id="price-threshold-hint" class="mt-1.5 text-[11px] font-mono-code text-neutral-600">
+              ※通常区分：10,000円未満＝有効申請3回（冷却7日・期限60日）／ 10,000円以上＝有効申請5回（冷却14日・期限90日）
             </div>
           </div>
 
           <!-- 区分 -->
           <div>
             <label for="input-category" class="block text-xs font-bold text-neutral-900 mb-1.5">
-              品目区分 <span class="text-red-800 font-mono-code">[必須]</span>
+              区分（ジャンル） <span class="text-red-800 font-mono-code">[必須]</span>
             </label>
-            <select id="input-category" required class="w-full border border-neutral-400 px-3 py-2.5 text-sm bg-white">
+            <select id="input-category" required onchange="updateThresholdHint()" class="w-full border border-neutral-400 px-3 py-2.5 text-sm bg-white">
               <option value="">-- 該当する区分を選択してください --</option>
-              <optgroup label="【A：特例・必需品区分】（最低限の確認のみで即時許可対象）">
+              <optgroup label="【即時許可区分】（最低限の1問確認のみで即時許可対象）">
                 <option value="daily">日用品・消耗品の補充</option>
                 <option value="broken">壊れた必需品の買い替え</option>
                 <option value="deadline">仕事・冠婚葬祭など期限付き必須品</option>
                 <option value="medical">医療・薬・衛生用品</option>
               </optgroup>
-              <optgroup label="【B：一般審査区分】（尋問・理由審査対象）">
-                <option value="fashion">衣類・ファッション</option>
-                <option value="gadget">ガジェット・家電</option>
-                <option value="hobby">趣味・娯楽・推し活</option>
-                <option value="food">食品・嗜好品（お菓子・外食等）</option>
-                <option value="interior">雑貨・インテリア</option>
+              <optgroup label="【通常区分】（尋問・理由審査・先払い節約対象）">
+                <option value="fashion">服飾</option>
+                <option value="gadget">ガジェット</option>
+                <option value="hobby">趣味・娯楽</option>
+                <option value="interior">インテリア・雑貨</option>
+                <option value="impulse">なんとなく欲しいもの</option>
                 <option value="other">その他</option>
               </optgroup>
             </select>
           </div>
 
-          <!-- 申請ルール注記 -->
+          <!-- 審査基準通達 -->
           <div class="bg-neutral-100 border border-neutral-300 p-3.5 text-xs text-neutral-700 leading-relaxed">
-            <div class="font-bold text-neutral-900 mb-1">審査基準に関する通達</div>
+            <div class="font-bold text-neutral-900 mb-1">審査規定（抜粋）</div>
             <ul class="list-disc list-inside space-y-0.5">
-              <li>一般審査区分は、初回および2回目の申請では即時購入を許可しません。</li>
-              <li>過去2ヶ月（60日）以内に3回の申請（各回7日以上の冷却期間が必要）および全審査を通過した場合に限り、同価格帯の節約誓約を条件として購入を許可します。</li>
+              <li>通常区分は、尋問および理由陳述を通過して初めて「有効申請1回」と認定されます。</li>
+              <li>規定回数（3回／高額品5回）の最終審査では厳格尋問3問が追加されます。</li>
+              <li>規定回数を突破した品目は「先払い節約・積立中」へ移行し、商品金額以上の具体的な節約実績を積み上げて初めて購入許可証が発行されます。</li>
             </ul>
           </div>
 
@@ -215,14 +230,14 @@
         </form>
       </div>
 
-      <!-- STEP 1A: 特例・必需品区分 確認画面 -->
+      <!-- STEP 1A: 即時許可区分 確認画面 -->
       <div id="view-special" class="hidden bg-white border border-neutral-900 p-5 sm:p-8">
         <div class="border-b-2 border-neutral-900 pb-3 mb-6 flex items-center justify-between">
           <div>
             <div class="text-xs font-mono-code text-neutral-600">SPECIAL EXEMPTION CHECK</div>
-            <h2 class="text-base sm:text-lg font-bold">特例要件確認</h2>
+            <h2 class="text-base sm:text-lg font-bold">特例要件確認（1問審査）</h2>
           </div>
-          <span class="text-xs px-2 py-1 bg-neutral-200 font-bold">特例・必需品区分</span>
+          <span class="text-xs px-2 py-1 bg-neutral-200 font-bold">即時許可区分</span>
         </div>
 
         <div id="special-item-meta" class="bg-neutral-100 border border-neutral-300 p-3 mb-6 text-xs font-mono-code"></div>
@@ -246,19 +261,19 @@
         </div>
       </div>
 
-      <!-- STEP 1B: 一般審査 フェーズ1（1問ずつ進む尋問Y/N） -->
+      <!-- STEP 1B: 通常区分 フェーズ1（1問ずつ進む尋問Y/N） -->
       <div id="view-interrogation" class="hidden bg-white border border-neutral-900 p-5 sm:p-8">
-        <div class="border-b-2 border-neutral-900 pb-3 mb-5 flex items-center justify-between">
+        <div class="border-b-2 border-neutral-900 pb-3 mb-5 flex items-center justify-between gap-2">
           <div>
-            <div class="text-xs font-mono-code text-neutral-600">PHASE 1 : INTERROGATION</div>
-            <h2 class="text-base sm:text-lg font-bold">一次審査（尋問）</h2>
+            <div id="interrogation-phase-code" class="text-xs font-mono-code text-neutral-600">PHASE 1 : INTERROGATION</div>
+            <h2 id="interrogation-heading" class="text-base sm:text-lg font-bold">一次審査（尋問）</h2>
           </div>
-          <div id="interrogation-progress" class="font-mono-code text-sm font-bold px-2.5 py-1 bg-neutral-900 text-white">
-            尋問 1 / 5
+          <div id="interrogation-progress" class="font-mono-code text-xs sm:text-sm font-bold px-2.5 py-1 bg-neutral-900 text-white shrink-0">
+            尋問 1 / 4
           </div>
         </div>
 
-        <!-- 再申請時の警告枠 -->
+        <!-- 再申請・最終回警告枠 -->
         <div id="reapply-warning-banner" class="hidden mb-5 p-3.5 bg-neutral-100 border-2 border-red-800 text-xs sm:text-sm text-red-900 font-bold leading-relaxed"></div>
 
         <!-- 申請対象メタ情報 -->
@@ -266,11 +281,16 @@
 
         <!-- 進捗バー -->
         <div class="w-full h-1.5 bg-neutral-200 mb-6">
-          <div id="interrogation-bar" class="h-full bg-neutral-900 transition-all duration-200" style="width: 20%"></div>
+          <div id="interrogation-bar" class="h-full bg-neutral-900 transition-all duration-200" style="width: 25%"></div>
+        </div>
+
+        <!-- 質問区分バッジ（最終回厳格尋問時に表示） -->
+        <div id="strict-question-badge" class="hidden inline-block mb-2 px-2 py-0.5 bg-red-800 text-white text-[11px] font-bold tracking-wider">
+          最終回専用・厳格尋問
         </div>
 
         <!-- 質問本文 -->
-        <div class="py-4 min-h-[90px]">
+        <div class="py-3 min-h-[88px]">
           <p id="interrogation-question-text" class="text-base sm:text-lg font-bold text-neutral-900 leading-relaxed"></p>
         </div>
 
@@ -289,14 +309,14 @@
         </div>
       </div>
 
-      <!-- STEP 2: 一般審査 フェーズ2（言い訳自由記述＋NGワード判定） -->
+      <!-- STEP 2: 通常区分 フェーズ2（言い訳自由記述＋NGワード判定） -->
       <div id="view-excuse" class="hidden bg-white border border-neutral-900 p-5 sm:p-8">
         <div class="border-b-2 border-neutral-900 pb-3 mb-5 flex items-center justify-between">
           <div>
             <div class="text-xs font-mono-code text-neutral-600">PHASE 2 : STATEMENT REVIEW</div>
             <h2 class="text-base sm:text-lg font-bold">二次審査（購入理由の陳述）</h2>
           </div>
-          <span class="text-xs font-mono-code px-2 py-1 bg-neutral-200 font-bold">尋問通過済</span>
+          <span class="text-xs font-mono-code px-2 py-1 bg-neutral-200 font-bold">尋問全問通過済</span>
         </div>
 
         <div id="excuse-reapply-banner" class="hidden mb-5 p-3.5 bg-neutral-100 border-2 border-red-800 text-xs sm:text-sm text-red-900 font-bold leading-relaxed"></div>
@@ -305,9 +325,9 @@
         <form onsubmit="submitExcuse(event)" class="space-y-4">
           <div>
             <label for="input-excuse" class="block text-sm font-bold text-neutral-900 mb-2">
-              それでも購入が必要な正当な理由を記述してください（10文字以上）
+              それでも購入が必要な具体的理由を記述してください（10文字以上）
             </label>
-            <textarea id="input-excuse" rows="4" placeholder="客観的かつ具体的な必要性を記述してください。感情的表現や価格・希少性を根拠とする記述は即座に却下されます。"
+            <textarea id="input-excuse" rows="4" placeholder="客観的かつ具体的な必要性を記述してください。価格・希少性・感情・仮定を根拠とする記述は即座に却下されます。"
               class="w-full border border-neutral-400 p-3 text-sm bg-white leading-relaxed"></textarea>
             <div class="flex justify-between text-[11px] text-neutral-500 mt-1 font-mono-code">
               <span>※不適切語句（甘え・衝動ワード）は自動検知されます</span>
@@ -326,72 +346,14 @@
         </form>
       </div>
 
-      <!-- STEP 3: 条件付き許可フェーズ（3回目突破後・節約計画の誓約） -->
-      <div id="view-conditional" class="hidden bg-white border-2 border-neutral-900 p-5 sm:p-8">
-        <div class="border-b-2 border-neutral-900 pb-3 mb-5 flex items-center justify-between">
-          <div>
-            <div class="text-xs font-mono-code text-neutral-600">FINAL PHASE : CONDITIONAL PLEDGE</div>
-            <h2 class="text-base sm:text-lg font-bold">条件付き購入許可手続き</h2>
-          </div>
-          <span class="text-xs font-mono-code px-2 py-1 bg-neutral-900 text-white font-bold">3回目審査通過</span>
-        </div>
-
-        <div class="bg-neutral-100 border-l-4 border-neutral-900 p-4 mb-5 text-sm leading-relaxed">
-          過去2ヶ月間に3回の申請および審査通過を確認しました。<br>
-          以下の条件（同価格帯以上の具体的な節約計画の誓約）を満たした場合に限り、購入を許可します。
-        </div>
-
-        <div id="conditional-item-meta" class="bg-neutral-50 border border-neutral-300 p-3 mb-6 text-xs font-mono-code"></div>
-
-        <form onsubmit="submitConditionalPledge(event)" class="space-y-5">
-          <div>
-            <label for="input-saving-plan" class="block text-xs font-bold text-neutral-900 mb-1.5">
-              同価格帯（<span id="required-saving-label" class="font-mono-code underline">¥0</span>以上）の節約計画を具体的に記述してください（10文字以上） <span class="text-red-800 font-mono-code">[必須]</span>
-            </label>
-            <textarea id="input-saving-plan" rows="3" required placeholder="例：今月の外食を4回中止し自炊に切り替える（約8,000円）、不要なサブスクリプションを2件解約する（約2,500円）"
-              class="w-full border border-neutral-400 p-3 text-sm bg-white"></textarea>
-          </div>
-
-          <div>
-            <label for="input-saving-amount" class="block text-xs font-bold text-neutral-900 mb-1.5">
-              節約見込み額（円） <span class="text-red-800 font-mono-code">[購入金額以上が必須]</span>
-            </label>
-            <div class="relative">
-              <span class="absolute left-3 top-2.5 text-sm font-mono-code text-neutral-500">¥</span>
-              <input type="number" id="input-saving-amount" required min="1"
-                class="w-full border border-neutral-400 pl-8 pr-3 py-2.5 text-sm font-mono-code bg-white">
-            </div>
-            <div id="saving-error-msg" class="hidden text-xs text-red-800 font-bold mt-1.5"></div>
-          </div>
-
-          <div class="bg-neutral-100 border border-neutral-400 p-4">
-            <label class="flex items-start gap-3 cursor-pointer">
-              <input type="checkbox" id="input-pledge-check" required class="mt-1 w-4 h-4 accent-neutral-900">
-              <span class="text-xs sm:text-sm font-bold text-neutral-900 leading-relaxed">
-                上記の節約計画を確実に実行することを誓約します。履行しない場合、本許可の前提が崩れることを理解しています。
-              </span>
-            </label>
-          </div>
-
-          <div class="flex flex-col sm:flex-row gap-3 pt-2">
-            <button type="submit" class="px-8 py-3 bg-neutral-900 text-white text-sm font-bold tracking-wider hover:bg-neutral-800 transition-colors">
-              誓約を確定し、条件付購入許可証を発行する
-            </button>
-            <button type="button" onclick="resetToForm()" class="px-5 py-3 border border-neutral-400 text-neutral-700 text-xs font-bold hover:bg-neutral-100">
-              キャンセル
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <!-- STEP 4: 審査結果（却下 / 保留 / 門前払い）画面 -->
+      <!-- STEP 3: 審査結果（却下 / 有効申請認定・保留 / 積立移行 / 門前払い）画面 -->
       <div id="view-verdict" class="hidden bg-white border-2 border-neutral-900 p-5 sm:p-8">
         <div class="flex items-start justify-between border-b-2 border-neutral-900 pb-4 mb-6">
           <div>
             <div class="text-xs font-mono-code text-neutral-600">JUDGMENT NOTICE</div>
             <h2 id="verdict-title" class="text-lg sm:text-xl font-serif-jp font-bold mt-1">審査結果通知書</h2>
           </div>
-          <div id="verdict-stamp" class="official-stamp text-sm sm:text-base">却下</div>
+          <div id="verdict-stamp" class="official-stamp text-sm sm:text-base shrink-0">却下</div>
         </div>
 
         <div id="verdict-item-meta" class="bg-neutral-100 border border-neutral-300 p-3 mb-5 text-xs font-mono-code"></div>
@@ -399,23 +361,26 @@
         <!-- 検出NGワード表示欄 -->
         <div id="verdict-ng-word-box" class="hidden mb-4 p-3 bg-red-50 border border-red-800 text-xs sm:text-sm text-red-900 font-bold font-mono-code"></div>
 
-        <!-- 切り捨てメッセージ本体 -->
+        <!-- 切り捨て・通知メッセージ本体 -->
         <div class="border-l-4 border-neutral-900 pl-4 py-2 mb-6">
           <p id="verdict-message" class="text-base sm:text-lg font-bold text-neutral-900 leading-relaxed"></p>
           <p id="verdict-submessage" class="text-xs sm:text-sm text-neutral-600 mt-2 leading-relaxed"></p>
         </div>
 
-        <div class="flex flex-wrap gap-3 pt-4 border-t border-neutral-300">
+        <div id="verdict-actions" class="flex flex-wrap gap-3 pt-4 border-t border-neutral-300">
           <button onclick="resetToForm()" class="px-6 py-2.5 bg-neutral-900 text-white text-xs sm:text-sm font-bold hover:bg-neutral-800">
             新規申請フォームへ戻る
           </button>
-          <button onclick="switchTab('pending')" class="px-6 py-2.5 border border-neutral-900 text-neutral-900 text-xs sm:text-sm font-bold hover:bg-neutral-100">
-            保留リスト（審査記録簿）を確認する
+          <button id="verdict-btn-pending" onclick="switchTab('pending')" class="px-6 py-2.5 border border-neutral-900 text-neutral-900 text-xs sm:text-sm font-bold hover:bg-neutral-100">
+            保留リストを確認する
+          </button>
+          <button id="verdict-btn-saving" onclick="switchTab('saving')" class="hidden px-6 py-2.5 bg-neutral-900 text-white text-xs sm:text-sm font-bold hover:bg-neutral-800">
+            先払い節約・積立リストへ進む
           </button>
         </div>
       </div>
 
-      <!-- STEP 5: 公的文書風 購入許可証（即時許可 / 条件付許可） -->
+      <!-- STEP 4: 公的文書風 購入許可証（即時許可 / 条件付許可） -->
       <div id="view-permit" class="hidden bg-white border-2 border-neutral-900 p-6 sm:p-10 relative">
         <div class="border border-neutral-900 p-5 sm:p-8">
           <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-neutral-900 pb-4 mb-6">
@@ -433,7 +398,7 @@
           </div>
 
           <p class="text-xs sm:text-sm text-neutral-800 mb-6 leading-relaxed">
-            下記の品目について、購買統制局の審査基準を満たしたため、購入を許可することを証明する。
+            下記の品目について、購買統制局の審査基準および必要条件をすべて満たしたため、購入を許可することを証明する。
           </p>
 
           <table class="w-full border-collapse border border-neutral-900 text-xs sm:text-sm mb-6">
@@ -443,11 +408,11 @@
                 <td id="permit-type-cell" class="px-3 py-2.5 font-bold"></td>
               </tr>
               <tr class="border-b border-neutral-400">
-                <th class="bg-neutral-100 text-left px-3 py-2.5 border-r border-neutral-400 font-bold">品名</th>
+                <th class="bg-neutral-100 text-left px-3 py-2.5 border-r border-neutral-400 font-bold">商品名</th>
                 <td id="permit-name-cell" class="px-3 py-2.5 font-bold"></td>
               </tr>
               <tr class="border-b border-neutral-400">
-                <th class="bg-neutral-100 text-left px-3 py-2.5 border-r border-neutral-400 font-bold">品目区分</th>
+                <th class="bg-neutral-100 text-left px-3 py-2.5 border-r border-neutral-400 font-bold">区分</th>
                 <td id="permit-category-cell" class="px-3 py-2.5"></td>
               </tr>
               <tr class="border-b border-neutral-400">
@@ -455,12 +420,12 @@
                 <td id="permit-price-cell" class="px-3 py-2.5 font-mono-code font-bold"></td>
               </tr>
               <tr id="permit-saving-row" class="hidden border-b border-neutral-400">
-                <th class="bg-neutral-100 text-left px-3 py-2.5 border-r border-neutral-400 font-bold align-top">誓約した節約計画</th>
+                <th class="bg-neutral-100 text-left px-3 py-2.5 border-r border-neutral-400 font-bold align-top">達成済み先払い節約実績</th>
                 <td class="px-3 py-2.5">
-                  <div id="permit-saving-plan-cell" class="whitespace-pre-wrap leading-relaxed"></div>
-                  <div class="mt-1.5 font-mono-code text-xs font-bold text-neutral-700">
-                    節約見込み額：<span id="permit-saving-amount-cell"></span>
+                  <div class="font-mono-code text-xs font-bold text-neutral-900 mb-2">
+                    合計節約積立額：<span id="permit-saving-amount-cell"></span>
                   </div>
+                  <ul id="permit-saving-logs-cell" class="list-disc list-inside space-y-1 text-xs text-neutral-700"></ul>
                 </td>
               </tr>
             </tbody>
@@ -475,7 +440,7 @@
               新規申請へ戻る
             </button>
             <button onclick="switchTab('history')" class="px-6 py-2.5 border border-neutral-900 text-neutral-900 text-xs sm:text-sm font-bold hover:bg-neutral-100">
-              許可証・履歴一覧を見る
+              購入許可リストを見る
             </button>
           </div>
         </div>
@@ -490,7 +455,9 @@
         <div class="border-b-2 border-neutral-900 pb-3 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 class="text-base sm:text-lg font-bold">保留リスト（審査記録簿）</h2>
-            <p class="text-xs text-neutral-600 mt-0.5">却下・保留された品目の記録です。前回申請から7日以上経過すると再申請が可能です（過去60日以内の記録のみ有効）。</p>
+            <p class="text-xs text-neutral-600 mt-0.5">
+              10,000円未満は有効申請3回（冷却7日・期限60日）、10,000円以上は有効申請5回（冷却14日・期限90日）で「先払い節約・積立中」へ移行します。
+            </p>
           </div>
           <span class="font-mono-code text-xs text-neutral-500">LEDGER-02</span>
         </div>
@@ -499,26 +466,48 @@
           現在、保留中の申請記録はありません。
         </div>
 
-        <!-- デスクトップ向けテーブル / モバイル向けカードリスト -->
         <div id="pending-list-container" class="space-y-3"></div>
       </div>
     </section>
 
     <!-- =========================================================
-         タブ3: 許可証・履歴
+         タブ3: 先払い節約・積立中リスト（条件付審査）
+         ========================================================= -->
+    <section id="section-saving" class="hidden space-y-4">
+      <div class="bg-white border border-neutral-900 p-5 sm:p-6">
+        <div class="border-b-2 border-neutral-900 pb-3 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">先払い節約・積立中（条件付審査）</h2>
+            <p class="text-xs text-neutral-600 mt-0.5">
+              規定回数の審査を突破した品目です。実際に実行した具体的な節約実績を商品金額以上積み上げて初めて、購入許可証が発行されます。
+            </p>
+          </div>
+          <span class="font-mono-code text-xs text-neutral-500">ESCROW-03</span>
+        </div>
+
+        <div id="saving-empty" class="hidden py-10 text-center text-sm text-neutral-500 border border-dashed border-neutral-300">
+          現在、先払い節約・積立中の品目はありません。
+        </div>
+
+        <div id="saving-list-container" class="space-y-5"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         タブ4: 購入許可リスト
          ========================================================= -->
     <section id="section-history" class="hidden space-y-4">
       <div class="bg-white border border-neutral-900 p-5 sm:p-6">
         <div class="border-b-2 border-neutral-900 pb-3 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 class="text-base sm:text-lg font-bold">発行済み許可証・履歴</h2>
-            <p class="text-xs text-neutral-600 mt-0.5">過去に発行された「即時許可」および「条件付許可」の記録です。各行から許可証の詳細を閲覧できます。</p>
+            <h2 class="text-base sm:text-lg font-bold">購入許可リスト（発行済台帳）</h2>
+            <p class="text-xs text-neutral-600 mt-0.5">過去に発行された「即時許可」および「条件付許可」の記録です。許可証の再表示および台帳からの抹消が可能です。</p>
           </div>
-          <span class="font-mono-code text-xs text-neutral-500">ARCHIVE-03</span>
+          <span class="font-mono-code text-xs text-neutral-500">ARCHIVE-04</span>
         </div>
 
         <div id="history-empty" class="hidden py-10 text-center text-sm text-neutral-500 border border-dashed border-neutral-300">
-          発行済みの許可証はありません。
+          発行済みの購入許可証はありません。
         </div>
 
         <div id="history-list-container" class="space-y-3"></div>
@@ -526,24 +515,25 @@
     </section>
   </main>
 
-  <!-- 断念確認モーダル（alert / confirm 不使用） -->
-  <div id="modal-giveup" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+  <!-- 共通公的確認モーダル（台帳抹消・購入断念ワンクッション用 / confirm()不使用） -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white border-2 border-neutral-900 max-w-md w-full p-6">
-      <div class="text-xs font-mono-code text-neutral-500 mb-1">CONFIRMATION</div>
-      <h3 class="text-base font-bold border-b border-neutral-900 pb-2 mb-4">購入断念の記録</h3>
-      <p id="modal-giveup-text" class="text-sm text-neutral-800 leading-relaxed mb-6"></p>
+      <div class="text-[11px] font-mono-code text-neutral-500 tracking-wider mb-1">OFFICIAL CONFIRMATION</div>
+      <h3 id="modal-confirm-title" class="text-base font-bold border-b-2 border-neutral-900 pb-2 mb-4">台帳抹消の確認</h3>
+      <p id="modal-confirm-message" class="text-sm text-neutral-900 leading-relaxed mb-3 font-medium"></p>
+      <p id="modal-confirm-note" class="text-xs text-neutral-600 bg-neutral-100 border border-neutral-300 p-3 mb-6 leading-relaxed"></p>
       <div class="flex justify-end gap-3">
-        <button onclick="closeGiveUpModal()" class="px-4 py-2 border border-neutral-400 text-xs font-bold text-neutral-700 hover:bg-neutral-100">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 border border-neutral-400 text-xs font-bold text-neutral-700 hover:bg-neutral-100">
           キャンセル
         </button>
-        <button onclick="confirmGiveUp()" class="px-5 py-2 bg-neutral-900 text-white text-xs font-bold hover:bg-neutral-800">
-          断念を確定し、防衛額に計上する
+        <button id="modal-confirm-exec-btn" onclick="executeConfirmAction()" class="px-5 py-2 bg-neutral-900 text-white text-xs font-bold hover:bg-red-900 transition-colors">
+          抹消を実行
         </button>
       </div>
     </div>
   </div>
 
-  <!-- 許可証詳細モーダル（履歴閲覧用） -->
+  <!-- 許可証詳細モーダル（履歴再表示用） -->
   <div id="modal-permit-detail" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white border-2 border-neutral-900 max-w-2xl w-full p-5 sm:p-8 my-8">
       <div class="flex items-start justify-between border-b-2 border-neutral-900 pb-3 mb-4">
@@ -551,9 +541,9 @@
           <div class="text-[11px] font-mono-code text-neutral-500">ARCHIVE RECORD</div>
           <h3 id="modal-permit-title" class="text-lg font-serif-jp font-bold">購入許可証（写）</h3>
         </div>
-        <div id="modal-permit-stamp" class="official-stamp text-xs sm:text-sm"></div>
+        <div id="modal-permit-stamp" class="official-stamp text-xs sm:text-sm shrink-0"></div>
       </div>
-      <div id="modal-permit-body" class="text-xs sm:text-sm space-y-3 mb-6"></div>
+      <div id="modal-permit-body" class="text-xs sm:text-sm space-y-4 mb-6"></div>
       <div class="flex justify-end">
         <button onclick="closePermitModal()" class="px-6 py-2 bg-neutral-900 text-white text-xs font-bold hover:bg-neutral-800">
           閉じる
@@ -562,19 +552,22 @@
     </div>
   </div>
 
-  <!-- フッター（検証用日付操作ツール） -->
+  <!-- フッター（検証用コントロール） -->
   <footer class="bg-neutral-200 border-t border-neutral-400 mt-10">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-neutral-700">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 text-xs text-neutral-700">
       <div class="font-mono-code">
         購買統制局 購入審査システム / ローカル保存（localStorage）
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <span id="footer-date-status" class="font-mono-code text-[11px] text-neutral-600 mr-1">基準日: ----/--/--</span>
-        <button onclick="shiftSystemDate(7)" class="px-2.5 py-1.5 bg-white border border-neutral-500 text-[11px] font-bold hover:bg-neutral-900 hover:text-white transition-colors">
-          検証用：システム日付を+7日進める
+        <span id="footer-offset-status" class="font-mono-code text-[11px] font-bold text-neutral-800 mr-1">検証オフセット: +0日</span>
+        <button onclick="shiftSystemTime(7)" class="px-2.5 py-1.5 bg-white border border-neutral-600 text-[11px] font-bold hover:bg-neutral-900 hover:text-white transition-colors">
+          +7日進める
         </button>
-        <button onclick="resetSystemDate()" class="px-2.5 py-1.5 bg-white border border-neutral-500 text-[11px] font-bold hover:bg-neutral-900 hover:text-white transition-colors">
-          検証用：日付を現在に戻す
+        <button onclick="shiftSystemTime(14)" class="px-2.5 py-1.5 bg-white border border-neutral-600 text-[11px] font-bold hover:bg-neutral-900 hover:text-white transition-colors">
+          +14日進める
+        </button>
+        <button onclick="resetSystemTime()" class="px-2.5 py-1.5 bg-white border border-neutral-600 text-[11px] font-bold hover:bg-neutral-900 hover:text-white transition-colors">
+          日付を現在に戻す
         </button>
       </div>
     </div>
@@ -583,159 +576,197 @@
   <script>
     /**
      * =========================================================================
-     * 購買統制局 購入審査システム - アプリケーションロジック
+     * 購買統制局 購入審査システム v3.0
+     * - ミリ秒タイムスタンプ基準による厳密な冷却・有効期限判定
+     * - 高額品ハードル自動切替（10,000円以上：5回/14日冷却/90日期限）
+     * - 最終回専用の厳格尋問3問追加
+     * - 先払い節約・積立方式＆具体性チェック
+     * - 全リスト共通のワンクッション確認モーダルによる台帳抹消
      * =========================================================================
      */
 
-    // localStorage キー定義
+    const MS_PER_DAY = 86400000;
+    const MS_PER_HOUR = 3600000;
+
+    // localStorage キー定義（v3）
     const STORAGE_KEYS = {
-      PENDING: 'pcb_pending_list_v1',
-      APPROVED: 'pcb_approved_list_v1',
-      SAVED_TOTAL: 'pcb_saved_total_v1',
-      DAY_OFFSET: 'pcb_day_offset_v1'
+      PENDING: 'pcb_v3_pending',
+      SAVING: 'pcb_v3_saving',
+      APPROVED: 'pcb_v3_approved',
+      SAVED_TOTAL: 'pcb_v3_saved_total',
+      TIME_OFFSET: 'pcb_v3_time_offset_ms'
     };
 
     // 品目区分マスター
     const CATEGORIES = {
-      daily:    { label: '日用品・消耗品の補充', group: 'special', question: '在庫が完全に切れている、または数日以内に切れますか？' },
-      broken:   { label: '壊れた必需品の買い替え', group: 'special', question: '修理不可能、または修理費より買い替えの方が安価ですか？' },
-      deadline: { label: '仕事・冠婚葬祭など期限付き必須品', group: 'special', question: '明確な期限があり、購入以外の回避手段がありませんか？' },
-      medical:  { label: '医療・薬・衛生用品', group: 'special', question: '健康維持・治療のために現在必要ですか？' },
-      fashion:  { label: '衣類・ファッション', group: 'general' },
-      gadget:   { label: 'ガジェット・家電', group: 'general' },
-      hobby:    { label: '趣味・娯楽・推し活', group: 'general' },
-      food:     { label: '食品・嗜好品（お菓子・外食等）', group: 'general' },
-      interior: { label: '雑貨・インテリア', group: 'general' },
+      daily:    { label: '日用品・消耗品の補充', group: 'special', question: '在庫がゼロ、または間もなく切れますか？' },
+      broken:   { label: '壊れた必需品の買い替え', group: 'special', question: '修理不可、または修理費より買い替えの方が安価ですか？' },
+      deadline: { label: '仕事・冠婚葬祭など期限付き必須品', group: 'special', question: '代替手段がなく、購入期限が確定していますか？' },
+      medical:  { label: '医療・薬・衛生用品', group: 'special', question: '健康・衛生上、ただちに必要ですか？' },
+      fashion:  { label: '服飾', group: 'general' },
+      gadget:   { label: 'ガジェット', group: 'general' },
+      hobby:    { label: '趣味・娯楽', group: 'general' },
+      interior: { label: 'インテリア・雑貨', group: 'general' },
+      impulse:  { label: 'なんとなく欲しいもの', group: 'general' },
       other:    { label: 'その他', group: 'general' }
     };
 
-    // 一次審査（尋問）質問リスト：ngAnswer が 'yes' または 'no' で即却下
-    const INTERROGATION_QUESTIONS = [
+    // 通常尋問（全4問）
+    const STANDARD_QUESTIONS = [
       {
-        text: '現在所有しているもので代用することは可能ですか？',
+        text: '現在所有している物品で代用することは可能ですか？',
         ngAnswer: 'yes',
-        rejectMsg: '既存品で代用可能です。必要ありません。今あるものを整理してからです。'
+        rejectMsg: '既存品で代用可能です。必要ありません。',
+        strict: false
       },
       {
-        text: 'それを保管する具体的な場所・スペースは現在空いていますか？',
+        text: '具体的な保管・設置場所はすでに確保されていますか？',
         ngAnswer: 'no',
-        rejectMsg: '保管場所が確保されていません。今あるものを整理してからです。'
+        rejectMsg: '置き場所がありません。今あるものを整理してからです。',
+        strict: false
       },
       {
-        text: '購入しない場合、現在の生活に具体的な支障が発生しますか？',
+        text: 'これを購入することで、現在の生活の具体的な問題が解決しますか？',
         ngAnswer: 'no',
-        rejectMsg: '生活に支障がないものは必需品ではありません。必要ありません。'
+        rejectMsg: '解決すべき問題が存在しません。単なる物欲です。却下します。',
+        strict: false
       },
       {
-        text: '1週間後、あるいは来月まで購入を延期することは可能ですか？',
-        ngAnswer: 'yes',
-        rejectMsg: '緊急性が認められません。今すぐ購入する必要はありません。'
-      },
-      {
-        text: '維持・管理にかかる手間や追加コストを把握し、許容できますか？',
+        text: '1週間後、あるいは来月まで購入を待つことは不可能ですか？',
         ngAnswer: 'no',
-        rejectMsg: '管理能力を超過する所有物は負債です。却下します。'
+        rejectMsg: '待てるのであれば今買う理由はありません。冷却期間に入ります。',
+        strict: false
       }
     ];
 
-    // 二次審査（言い訳チェック）NGワード辞書
-    const NG_WORD_RULES = [
+    // 最終回専用の厳格尋問（追加3問）
+    const FINAL_STRICT_QUESTIONS = [
       {
-        category: '価格・お得感系',
-        words: ['セール', '安い', 'お得', '割引', 'ポイント', '送料無料', '半額', '値下げ', 'コスパ', 'タイムセール', 'クーポン', '特価'],
-        rejectMsg: '買わなければ100%オフです。価格の安さは必要性の証明になりません。必要ありません。'
+        text: 'これを購入する代わりに、今持っている不要なものを1つ以上処分しますか？',
+        ngAnswer: 'no',
+        rejectMsg: '増やすだけでは管理不能になります。整理してから再申請してください。',
+        strict: true
       },
       {
-        category: '焦り・希少性系',
-        words: ['限定', '今だけ', '残りわずか', '完売', '売り切れ', '流行', 'バズ', '話題', '新作', 'ラスト', '再販', '予約', '希少'],
-        rejectMsg: '希少性や流行は必要性の根拠になりません。焦燥感による申請は却下します。'
+        text: '一括払いで購入しても、生活防衛費や来月の収支に一切影響しませんか？',
+        ngAnswer: 'no',
+        rejectMsg: '家計への影響がある支出は認められません。却下します。',
+        strict: true
       },
       {
-        category: '感情・ストレス系',
-        words: ['ご褒美', 'ストレス', '疲れ', '気分', 'なんとなく', '可愛い', 'かわいい', 'かっこいい', 'モチベ', '癒し', '欲しい', 'ほしい', '一目惚れ', '推し', 'テンション', '頑張った', '楽しみ'],
-        rejectMsg: '感情の穴埋めは消費で解決しません。休息または別の手段をとってください。却下します。'
-      },
-      {
-        category: '未来の妄想系',
-        words: ['いつか', 'あれば便利', 'たぶん', 'きっと', 'これから', '始める', '勉強', '成長', '使うかも', 'かも', '便利そう', '良さそう', '使えそう', '将来'],
-        rejectMsg: '「いつか」や仮定に基づく購入は認められません。今あるものを整理してからです。'
-      },
-      {
-        category: '他者比較系',
-        words: ['みんな', '友達', 'SNS', 'インスタ', 'Twitter', 'YouTube', 'おすすめ', 'レビュー', '評価', '評判', '人気'],
-        rejectMsg: '他者の所有状況や評価はあなたの必要性とは無関係です。却下します。'
+        text: '半年後も週に1回以上、あるいは明確な目的で使い続けている確信がありますか？',
+        ngAnswer: 'no',
+        rejectMsg: '一時的な熱意による購入です。必要ありません。',
+        strict: true
       }
     ];
+
+    // 言い訳チェック NGワード辞書
+    const NG_WORD_RULES = [
+      {
+        category: '価格系',
+        words: ['セール', '安い', 'お得', '割引', 'ポイント', '送料無料', '半額', 'クーポン', '値下げ'],
+        rejectMsg: '買わなければ100%オフです。価格を理由にした購入は却下します。'
+      },
+      {
+        category: '希少性系',
+        words: ['限定', '今だけ', '残りわずか', '完売', '流行', 'バズ', 'ラスト', '売り切れ'],
+        rejectMsg: '希少性は必要性の証明になりません。却下します。'
+      },
+      {
+        category: '感情系',
+        words: ['ご褒美', 'ストレス', '疲れた', '気分', 'なんとなく', '可愛い', 'かわいい', 'かっこいい', 'モチベ', '癒やし', '癒し', '欲しいから'],
+        rejectMsg: '感情の穴埋めは消費で解決しません。休息してください。'
+      },
+      {
+        category: '妄想系',
+        words: ['いつか使う', 'あれば便利', 'たぶん', 'きっと', 'これから始める', 'かも', '念のため'],
+        rejectMsg: '「いつか」は来ません。今あるものを整理してからです。'
+      }
+    ];
+
+    // 先払い節約の曖昧語・NG表現リスト
+    const SAVING_VAGUE_WORDS = [
+      '気をつける', '気をつけ', 'がんばる', '頑張る', '控える', 'たぶん',
+      '節約する', 'なんとなく', '我慢する', '節約した', '努力する', '気合', 'そのうち', 'たぶん'
+    ];
+    // 具体的な行動が書かれているか判定するための許容語（曖昧語単体でなく具体的対象がある場合でも、明らかに曖昧語が含まれたら弾く方針）
 
     // アプリケーション状態
     let state = {
       pendingList: [],
+      savingList: [],
       approvedList: [],
       savedTotal: 0,
-      dayOffset: 0,
-      // 現在の審査セッション
+      timeOffsetMs: 0,
       session: null,
-      // 断念モーダル対象ID
-      giveUpTargetId: null
+      confirmCallback: null
     };
 
     /**
      * =========================================================================
-     * ユーティリティ関数（日付・フォーマット・エスケープ・ストレージ）
+     * ユーティリティ（日時・ルール計算・エスケープ・ストレージ）
      * =========================================================================
      */
 
-    // 検証用オフセットを加味した「現在のシステム基準日（00:00:00）」を取得
-    function getSystemDate() {
-      const now = new Date();
-      const shifted = new Date(now.getFullYear(), now.getMonth(), now.getDate() + state.dayOffset);
-      return shifted;
+    // 検証オフセットを加味した現在のシステム日時（ミリ秒）
+    function getNow() {
+      return Date.now() + state.timeOffsetMs;
     }
 
-    // YYYY/MM/DD 形式へ変換
-    function formatDate(dateObj) {
-      const d = (dateObj instanceof Date) ? dateObj : parseDateStr(dateObj);
+    // 金額に応じた審査ルールを返す
+    function getItemRule(price) {
+      if (Number(price) >= 10000) {
+        return {
+          isHighPrice: true,
+          requiredCount: 5,
+          cooldownDays: 14,
+          expireDays: 90,
+          label: '高額品基準（5回 / 冷却14日 / 期限90日）'
+        };
+      }
+      return {
+        isHighPrice: false,
+        requiredCount: 3,
+        cooldownDays: 7,
+        expireDays: 60,
+        label: '通常基準（3回 / 冷却7日 / 期限60日）'
+      };
+    }
+
+    // タイムスタンプ配列から有効期限内のものだけを抽出して昇順ソート
+    function getValidTimestamps(timestamps, price) {
+      const now = getNow();
+      const rule = getItemRule(price);
+      return (timestamps || [])
+        .filter(ts => {
+          const elapsedDays = (now - ts) / MS_PER_DAY;
+          return elapsedDays >= -0.01 && elapsedDays <= rule.expireDays;
+        })
+        .sort((a, b) => a - b);
+    }
+
+    // 日付フォーマット YYYY/MM/DD
+    function formatDate(ts) {
+      const d = new Date(ts);
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}/${m}/${day}`;
     }
 
-    // 保存用 YYYY-MM-DD 形式
-    function toISODateStr(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const day = String(dateObj.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+    // 日時フォーマット YYYY/MM/DD HH:MM
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${formatDate(ts)} ${hh}:${mm}`;
     }
 
-    // YYYY-MM-DD 文字列をローカル日付オブジェクトへ変換
-    function parseDateStr(str) {
-      const [y, m, d] = str.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    // 2つの日付間の経過日数（dateB - dateA）
-    function diffDays(dateStrA, dateObjB) {
-      const a = (dateStrA instanceof Date) ? dateStrA : parseDateStr(dateStrA);
-      const b = (dateObjB instanceof Date) ? dateObjB : parseDateStr(dateObjB);
-      const msPerDay = 1000 * 60 * 60 * 24;
-      return Math.floor((b.getTime() - a.getTime()) / msPerDay);
-    }
-
-    // 日数加算したDateオブジェクトを返す
-    function addDays(dateStr, days) {
-      const d = (dateStr instanceof Date) ? new Date(dateStr) : parseDateStr(dateStr);
-      d.setDate(d.getDate() + days);
-      return d;
-    }
-
-    // 金額フォーマット
     function formatYen(amount) {
       return Number(amount || 0).toLocaleString('ja-JP');
     }
 
-    // HTMLエスケープ（XSS対策）
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
       return String(str)
@@ -746,80 +777,88 @@
         .replace(/'/g, '&#39;');
     }
 
-    // 受付番号生成
     function generatePermitNo() {
-      const d = getSystemDate();
-      const ymd = toISODateStr(d).replace(/-/g, '');
+      const d = new Date(getNow());
+      const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
       const rand = String(Math.floor(1000 + Math.random() * 9000));
       return `PCB-${ymd}-${rand}`;
     }
 
-    // 過去60日（2ヶ月）以内の有効な申請履歴を抽出
-    function getValidHistory(historyArr) {
-      const today = getSystemDate();
-      return (historyArr || []).filter(dateStr => {
-        const elapsed = diffDays(dateStr, today);
-        return elapsed >= 0 && elapsed <= 60;
-      });
-    }
-
-    // データの読み込み
+    // localStorage 読み込み
     function loadData() {
       try {
         const p = localStorage.getItem(STORAGE_KEYS.PENDING);
+        const sv = localStorage.getItem(STORAGE_KEYS.SAVING);
         const a = localStorage.getItem(STORAGE_KEYS.APPROVED);
-        const s = localStorage.getItem(STORAGE_KEYS.SAVED_TOTAL);
-        const o = localStorage.getItem(STORAGE_KEYS.DAY_OFFSET);
+        const st = localStorage.getItem(STORAGE_KEYS.SAVED_TOTAL);
+        const to = localStorage.getItem(STORAGE_KEYS.TIME_OFFSET);
+
         state.pendingList = p ? JSON.parse(p) : [];
+        state.savingList = sv ? JSON.parse(sv) : [];
         state.approvedList = a ? JSON.parse(a) : [];
-        state.savedTotal = s ? Number(s) : 0;
-        state.dayOffset = o ? Number(o) : 0;
+        state.savedTotal = st ? Number(st) : 0;
+        state.timeOffsetMs = to ? Number(to) : 0;
+
+        // 旧バージョンの累計防衛額があれば初回のみ引き継ぎ
+        if (st === null) {
+          const oldSaved = localStorage.getItem('pcb_saved_total_v1');
+          if (oldSaved) {
+            state.savedTotal = Number(oldSaved) || 0;
+          }
+        }
       } catch (err) {
-        console.error('ストレージ読み込みエラー:', err);
+        console.error('データ読み込みエラー:', err);
         state.pendingList = [];
+        state.savingList = [];
         state.approvedList = [];
         state.savedTotal = 0;
-        state.dayOffset = 0;
+        state.timeOffsetMs = 0;
       }
     }
 
-    // データの保存
+    // localStorage 保存
     function saveData() {
       try {
         localStorage.setItem(STORAGE_KEYS.PENDING, JSON.stringify(state.pendingList));
+        localStorage.setItem(STORAGE_KEYS.SAVING, JSON.stringify(state.savingList));
         localStorage.setItem(STORAGE_KEYS.APPROVED, JSON.stringify(state.approvedList));
         localStorage.setItem(STORAGE_KEYS.SAVED_TOTAL, String(state.savedTotal));
-        localStorage.setItem(STORAGE_KEYS.DAY_OFFSET, String(state.dayOffset));
+        localStorage.setItem(STORAGE_KEYS.TIME_OFFSET, String(state.timeOffsetMs));
       } catch (err) {
-        console.error('ストレージ保存エラー:', err);
+        console.error('データ保存エラー:', err);
         showNotice('ブラウザの保存領域への書き込みに失敗しました。');
       }
     }
 
     /**
      * =========================================================================
-     * UI更新・タブ切替・システム通知
+     * UI更新・ナビゲーション・通知
      * =========================================================================
      */
 
     function updateHeaderAndSummary() {
-      const today = getSystemDate();
-      const formatted = formatDate(today);
-      document.getElementById('header-date').textContent = formatted;
-      document.getElementById('footer-date-status').textContent = `基準日: ${formatted}`;
+      const now = getNow();
+      document.getElementById('header-date').textContent = formatDateTime(now);
 
+      const offsetDays = Math.floor(state.timeOffsetMs / MS_PER_DAY);
       const shiftEl = document.getElementById('header-date-shift');
-      if (state.dayOffset !== 0) {
-        shiftEl.textContent = `[検証モード: ${state.dayOffset > 0 ? '+' : ''}${state.dayOffset}日]`;
+      if (state.timeOffsetMs !== 0) {
+        shiftEl.textContent = `検証日付適用中 (+${offsetDays}日)`;
         shiftEl.classList.remove('hidden');
       } else {
         shiftEl.classList.add('hidden');
       }
 
+      document.getElementById('footer-offset-status').textContent = `検証オフセット: +${offsetDays}日`;
+
       document.getElementById('summary-pending').textContent = state.pendingList.length;
+      document.getElementById('summary-saving').textContent = state.savingList.length;
       document.getElementById('summary-approved').textContent = state.approvedList.length;
       document.getElementById('summary-saved').textContent = formatYen(state.savedTotal);
+
       document.getElementById('tab-pending-badge').textContent = state.pendingList.length;
+      document.getElementById('tab-saving-badge').textContent = state.savingList.length;
+      document.getElementById('tab-history-badge').textContent = state.approvedList.length;
     }
 
     function showNotice(msg) {
@@ -833,8 +872,8 @@
 
     function switchTab(tabName) {
       hideNotice();
-      const sections = ['apply', 'pending', 'history'];
-      sections.forEach(name => {
+      const tabs = ['apply', 'pending', 'saving', 'history'];
+      tabs.forEach(name => {
         const sec = document.getElementById(`section-${name}`);
         const btn = document.getElementById(`tab-btn-${name}`);
         if (name === tabName) {
@@ -849,11 +888,12 @@
       });
 
       if (tabName === 'pending') renderPendingList();
+      if (tabName === 'saving') renderSavingList();
       if (tabName === 'history') renderHistoryList();
     }
 
     function showApplySubView(viewId) {
-      const views = ['view-form', 'view-special', 'view-interrogation', 'view-excuse', 'view-conditional', 'view-verdict', 'view-permit'];
+      const views = ['view-form', 'view-special', 'view-interrogation', 'view-excuse', 'view-verdict', 'view-permit'];
       views.forEach(id => {
         const el = document.getElementById(id);
         if (id === viewId) el.classList.remove('hidden');
@@ -866,14 +906,38 @@
       state.session = null;
       document.getElementById('application-form').reset();
       document.getElementById('similar-warning').classList.add('hidden');
+      updateThresholdHint();
       showApplySubView('view-form');
     }
 
     /**
      * =========================================================================
-     * 新規申請・類似品目チェック
+     * 新規申請フォーム補助（類似チェック・高額品ハードル表示）
      * =========================================================================
      */
+
+    function updateThresholdHint() {
+      const price = Number(document.getElementById('input-price').value);
+      const cat = document.getElementById('input-category').value;
+      const hintEl = document.getElementById('price-threshold-hint');
+
+      if (cat && CATEGORIES[cat]?.group === 'special') {
+        hintEl.textContent = '適用基準：即時許可区分（特例1問確認のみで判定）';
+        hintEl.className = 'mt-1.5 text-[11px] font-mono-code text-neutral-800 font-bold';
+        return;
+      }
+
+      if (price >= 10000) {
+        hintEl.textContent = '【高額品対象】10,000円以上：必要有効申請5回 ／ 冷却期間14日 ／ 有効期限90日';
+        hintEl.className = 'mt-1.5 text-[11px] font-mono-code text-red-800 font-bold';
+      } else if (price > 0) {
+        hintEl.textContent = '【通常基準対象】10,000円未満：必要有効申請3回 ／ 冷却期間7日 ／ 有効期限60日';
+        hintEl.className = 'mt-1.5 text-[11px] font-mono-code text-neutral-700 font-bold';
+      } else {
+        hintEl.textContent = '※通常区分：10,000円未満＝有効申請3回（冷却7日・期限60日）／ 10,000円以上＝有効申請5回（冷却14日・期限90日）';
+        hintEl.className = 'mt-1.5 text-[11px] font-mono-code text-neutral-600';
+      }
+    }
 
     function checkSimilarItems(rawValue) {
       const q = rawValue.trim().toLowerCase();
@@ -896,15 +960,16 @@
       }
 
       listEl.innerHTML = matches.map(item => {
-        const validCount = getValidHistory(item.history).length;
+        const rule = getItemRule(item.price);
+        const validCount = getValidTimestamps(item.validTimestamps, item.price).length;
         return `
           <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-neutral-300 px-2.5 py-1.5">
             <div>
               <span class="font-bold text-neutral-900">${escapeHtml(item.name)}</span>
-              <span class="font-mono-code text-neutral-600 ml-2">¥${formatYen(item.price)} / 有効${validCount}回</span>
+              <span class="font-mono-code text-neutral-600 ml-2">¥${formatYen(item.price)} / 有効 ${validCount}/${rule.requiredCount}回</span>
             </div>
             <button type="button" onclick="startReapply('${item.id}')" class="px-2.5 py-1 bg-neutral-900 text-white text-[11px] font-bold hover:bg-neutral-700">
-              この記録から再申請する
+              この記録から再申請
             </button>
           </div>
         `;
@@ -927,18 +992,19 @@
       }
 
       const catInfo = CATEGORIES[category];
+      const rule = getItemRule(price);
 
-      // 新規審査セッション初期化
       state.session = {
-        pendingId: null, // 新規申請
+        pendingId: null,
         name,
         price,
         category,
         isReapply: false,
         priorValidCount: 0,
-        lastDateStr: null,
-        qIndex: 0,
-        excuseText: ''
+        lastValidTs: null,
+        rule,
+        questions: [...STANDARD_QUESTIONS],
+        qIndex: 0
       };
 
       if (catInfo.group === 'special') {
@@ -950,7 +1016,7 @@
 
     /**
      * =========================================================================
-     * 特例・必需品区分の審査
+     * 即時許可区分の審査
      * =========================================================================
      */
 
@@ -958,7 +1024,7 @@
       const s = state.session;
       const catInfo = CATEGORIES[s.category];
       document.getElementById('special-item-meta').textContent =
-        `申請品目：${s.name} ｜ 金額：¥${formatYen(s.price)} ｜ 区分：${catInfo.label}`;
+        `商品名：${s.name} ｜ 金額：¥${formatYen(s.price)} ｜ 区分：${catInfo.label}`;
       document.getElementById('special-question-text').textContent = catInfo.question;
       showApplySubView('view-special');
     }
@@ -968,7 +1034,6 @@
       if (!s) return;
 
       if (isYes) {
-        // 即時許可証発行
         const permit = {
           id: 'perm_' + Date.now(),
           permitNo: generatePermitNo(),
@@ -976,29 +1041,31 @@
           price: s.price,
           category: s.category,
           type: '即時許可',
-          approvedAt: toISODateStr(getSystemDate()),
-          reason: '特例・必需品区分の要件を満たしたため即時許可',
-          savingPlan: '',
-          savingAmount: 0
+          approvedAt: getNow(),
+          savingLogs: [],
+          savingTotal: 0
         };
         state.approvedList.unshift(permit);
         saveData();
         updateHeaderAndSummary();
         renderPermitView(permit);
       } else {
-        // 却下（特例要件未達）
+        // 特例要件未達 → 即却下・防衛額に加算
+        state.savedTotal += Number(s.price);
+        saveData();
+        updateHeaderAndSummary();
         renderVerdictView({
           stamp: '却下',
           title: '特例審査結果通知書',
           message: '特例要件を満たしていません。必要ありません。',
-          submessage: '必需品としての緊急性・不可欠性が確認できないため、購入は認められません。'
+          submessage: `即時購入は却下されました。予定金額 ¥${formatYen(s.price)} を累計防衛額に計上しました。`
         });
       }
     }
 
     /**
      * =========================================================================
-     * 一般審査：再申請の入口（7日冷却チェック）
+     * 再申請の入口（厳密な冷却期間チェック）
      * =========================================================================
      */
 
@@ -1008,10 +1075,16 @@
 
       switchTab('apply');
 
-      const today = getSystemDate();
-      // 冷却期間の基準となる最終審査日（lastReviewDate があればそれを使用、なければ history の末尾）
-      const lastDateStr = item.lastReviewDate || item.history[item.history.length - 1];
-      const elapsed = diffDays(lastDateStr, today);
+      const now = getNow();
+      const rule = getItemRule(item.price);
+      const validTs = getValidTimestamps(item.validTimestamps, item.price);
+      const lastTs = validTs.length > 0 ? validTs[validTs.length - 1] : null;
+
+      // セッション準備
+      const isFinalAttempt = validTs.length >= (rule.requiredCount - 1);
+      const questions = isFinalAttempt
+        ? [...STANDARD_QUESTIONS, ...FINAL_STRICT_QUESTIONS]
+        : [...STANDARD_QUESTIONS];
 
       state.session = {
         pendingId: item.id,
@@ -1019,31 +1092,38 @@
         price: item.price,
         category: item.category,
         isReapply: true,
-        priorValidCount: getValidHistory(item.history).length,
-        lastDateStr: lastDateStr,
-        qIndex: 0,
-        excuseText: ''
+        priorValidCount: validTs.length,
+        lastValidTs: lastTs,
+        rule,
+        isFinalAttempt,
+        questions,
+        qIndex: 0
       };
 
-      // 7日未満なら門前払い（カウント加算なし）
-      if (elapsed < 7) {
-        const nextDateStr = formatDate(addDays(lastDateStr, 7));
-        renderVerdictView({
-          stamp: '却下',
-          title: '冷却期間中につき受付拒否',
-          message: `前回の申請（${formatDate(lastDateStr)}）から${Math.max(0, elapsed)}日しか経過していません。冷却期間（7日間）中です。再申請は ${nextDateStr} 以降に可能です。却下します。`,
-          submessage: 'この申請はカウントに加算されません。期間満了まで待機してください。'
-        });
-        return;
+      // 直近の有効申請がある場合、冷却期間チェック
+      if (lastTs !== null) {
+        const elapsedDays = (now - lastTs) / MS_PER_DAY;
+        if (elapsedDays < rule.cooldownDays) {
+          const passed = Math.max(0, Math.floor(elapsedDays));
+          const remain = Math.max(1, Math.ceil(rule.cooldownDays - elapsedDays));
+          const nextDateStr = formatDate(lastTs + rule.cooldownDays * MS_PER_DAY);
+          renderVerdictView({
+            stamp: '受付拒否',
+            title: '冷却期間中につき門前払い',
+            message: `前回の有効申請から${passed}日しか経過していません。あと${remain}日待機してください。`,
+            submessage: `適用冷却期間：${rule.cooldownDays}日間（次回再申請可能日：${nextDateStr} 以降）。有効申請カウントは変動しません。`
+          });
+          return;
+        }
       }
 
-      // 7日以上経過していれば尋問フェーズへ
+      // 冷却期間クリア（または有効0回からの再挑戦）→ 尋問へ
       startInterrogation();
     }
 
     /**
      * =========================================================================
-     * 一般審査 フェーズ1：尋問（1問ずつY/N、NGで即終了）
+     * 通常区分 フェーズ1：尋問（1問ずつY/N、NGで即終了）
      * =========================================================================
      */
 
@@ -1053,12 +1133,17 @@
 
       const catLabel = CATEGORIES[s.category]?.label || s.category;
       document.getElementById('interrogation-item-meta').textContent =
-        `申請品目：${s.name} ｜ 金額：¥${formatYen(s.price)} ｜ 区分：${catLabel}`;
+        `商品名：${s.name} ｜ 金額：¥${formatYen(s.price)} ｜ 区分：${catLabel} ｜ ${s.rule.label}`;
 
       const warnBanner = document.getElementById('reapply-warning-banner');
       if (s.isReapply) {
-        const currentAttempt = s.priorValidCount + 1;
-        warnBanner.textContent = `【再申請確認】${formatDate(s.lastDateStr)} にも同一品目の申請履歴があります（過去2ヶ月間で現在${currentAttempt}回目）。本当に必要ですか？`;
+        const attemptNum = s.priorValidCount + 1;
+        const lastInfo = s.lastValidTs ? `前回有効申請日：${formatDate(s.lastValidTs)}。` : '';
+        if (s.isFinalAttempt) {
+          warnBanner.textContent = `【最終審査警告】${lastInfo}今回が規定回数（${attemptNum} / ${s.rule.requiredCount}回目）の最終審査です。通常尋問4問に加え、最終回専用の厳格尋問3問（計7問）を実施します。`;
+        } else {
+          warnBanner.textContent = `【再申請確認】${lastInfo}現在 ${s.priorValidCount} / ${s.rule.requiredCount} 回目の有効申請記録があります（今回：${attemptNum}回目挑戦）。本当に必要ですか？`;
+        }
         warnBanner.classList.remove('hidden');
       } else {
         warnBanner.classList.add('hidden');
@@ -1070,28 +1155,33 @@
 
     function renderCurrentQuestion() {
       const s = state.session;
-      const total = INTERROGATION_QUESTIONS.length;
-      const q = INTERROGATION_QUESTIONS[s.qIndex];
+      const total = s.questions.length;
+      const q = s.questions[s.qIndex];
 
       document.getElementById('interrogation-progress').textContent = `尋問 ${s.qIndex + 1} / ${total}`;
       document.getElementById('interrogation-bar').style.width = `${((s.qIndex + 1) / total) * 100}%`;
       document.getElementById('interrogation-question-text').textContent = q.text;
+
+      const strictBadge = document.getElementById('strict-question-badge');
+      if (q.strict) {
+        strictBadge.classList.remove('hidden');
+      } else {
+        strictBadge.classList.add('hidden');
+      }
     }
 
     function answerInterrogation(choice) {
       const s = state.session;
       if (!s) return;
-      const q = INTERROGATION_QUESTIONS[s.qIndex];
+      const q = s.questions[s.qIndex];
 
-      // NG選択肢を選んだ場合、即座に審査終了・却下
       if (choice === q.ngAnswer) {
         handleGeneralRejection(q.rejectMsg, null);
         return;
       }
 
-      // 次の質問へ、または二次審査（言い訳フェーズ）へ
       s.qIndex++;
-      if (s.qIndex < INTERROGATION_QUESTIONS.length) {
+      if (s.qIndex < s.questions.length) {
         renderCurrentQuestion();
       } else {
         startExcusePhase();
@@ -1100,7 +1190,7 @@
 
     /**
      * =========================================================================
-     * 一般審査 フェーズ2：言い訳審査（自由記述＋NGワード判定）
+     * 通常区分 フェーズ2：言い訳審査（自由記述＋NGワード検知）
      * =========================================================================
      */
 
@@ -1108,12 +1198,13 @@
       const s = state.session;
       const catLabel = CATEGORIES[s.category]?.label || s.category;
       document.getElementById('excuse-item-meta').textContent =
-        `申請品目：${s.name} ｜ 金額：¥${formatYen(s.price)} ｜ 区分：${catLabel}`;
+        `商品名：${s.name} ｜ 金額：¥${formatYen(s.price)} ｜ 区分：${catLabel} ｜ 有効申請 ${s.priorValidCount} / ${s.rule.requiredCount}`;
 
       const warnBanner = document.getElementById('excuse-reapply-banner');
       if (s.isReapply) {
-        const currentAttempt = s.priorValidCount + 1;
-        warnBanner.textContent = `【再申請確認】${formatDate(s.lastDateStr)} にも同一品目の申請履歴があります（過去2ヶ月間で現在${currentAttempt}回目）。本当に必要ですか？`;
+        warnBanner.textContent = s.isFinalAttempt
+          ? `【最終陳述】この審査を通過すると「先払い節約・積立中」へ移行します。甘えや曖昧な表現は即却下されます。`
+          : `【再申請陳述】過去にも同様の申請があります（現在 ${s.priorValidCount} / ${s.rule.requiredCount} 回）。客観的な理由のみ受理します。`;
         warnBanner.classList.remove('hidden');
       } else {
         warnBanner.classList.add('hidden');
@@ -1125,7 +1216,6 @@
       showApplySubView('view-excuse');
     }
 
-    // 文字数カウントのリアルタイム表示
     document.getElementById('input-excuse').addEventListener('input', function () {
       document.getElementById('excuse-char-count').textContent = `${this.value.trim().length} 文字`;
     });
@@ -1137,213 +1227,158 @@
 
       const text = document.getElementById('input-excuse').value.trim();
 
-      // 1. 文字数不足チェック
+      // 1. 文字数チェック
       if (text.length < 10) {
         handleGeneralRejection('理由の記述が不十分です。必要性を説明できないものは却下します。', '文字数不足（10文字未満）');
         return;
       }
 
-      // 2. NGワード辞書チェック（大文字・小文字区別なし）
+      // 2. NGワードチェック
       const lowerText = text.toLowerCase();
       for (const rule of NG_WORD_RULES) {
         for (const word of rule.words) {
           if (lowerText.includes(word.toLowerCase())) {
-            handleGeneralRejection(rule.rejectMsg, `検出された不適切語句：「${word}」（${rule.category}）`);
+            handleGeneralRejection(rule.rejectMsg, `検出されたNGワード：「${word}」（${rule.category}）`);
             return;
           }
         }
       }
 
-      // 尋問・言い訳ともに突破
-      s.excuseText = text;
+      // === 尋問・言い訳をすべて通過 → 有効申請タイムスタンプを確実に追加 ===
+      const now = getNow();
+      let item = null;
 
-      // 3回目（過去60日以内に既に2回有効記録があり、今回が3回目）なら条件付き許可フェーズへ
-      if (s.isReapply && s.priorValidCount >= 2) {
-        startConditionalPhase();
+      if (s.pendingId) {
+        item = state.pendingList.find(i => i.id === s.pendingId);
+      }
+
+      if (item) {
+        // 期限切れを掃除した上で今回のタイムスタンプを追加
+        const validTs = getValidTimestamps(item.validTimestamps, item.price);
+        validTs.push(now);
+        item.validTimestamps = validTs;
+        item.lastExcuse = text;
       } else {
-        // 初回・2回目は正当理由であっても保留（冷却期間設定）
-        const todayStr = toISODateStr(getSystemDate());
-        const record = recordPendingAttempt(s, todayStr, true);
-        const validCount = getValidHistory(record.history).length;
-        const nextDateStr = formatDate(addDays(todayStr, 7));
+        item = {
+          id: 'pend_' + Date.now(),
+          name: s.name,
+          price: s.price,
+          category: s.category,
+          validTimestamps: [now],
+          lastExcuse: text,
+          createdAt: now
+        };
+        state.pendingList.unshift(item);
+      }
+
+      const currentValidCount = item.validTimestamps.length;
+      const requiredCount = s.rule.requiredCount;
+
+      // 規定回数に達したか判定
+      if (currentValidCount >= requiredCount) {
+        // 保留リストから削除し、「先払い節約・積立中」へ移行
+        state.pendingList = state.pendingList.filter(i => i.id !== item.id);
+
+        const savingItem = {
+          id: 'sav_' + Date.now(),
+          name: item.name,
+          price: item.price,
+          category: item.category,
+          movedAt: now,
+          lastExcuse: text,
+          savingLogs: [] // { id, desc, amount, createdAt }
+        };
+        state.savingList.unshift(savingItem);
+        saveData();
+        updateHeaderAndSummary();
 
         renderVerdictView({
-          stamp: '保留',
+          stamp: '積立移行',
           stampBlack: true,
-          title: '審査結果通知書（保留・冷却期間設定）',
-          message: '即時購入の緊急性は認められませんでした。記録を保存し、冷却期間（7日間）を設定します。',
-          submessage: `現在の有効申請回数：${validCount} / 3 回（過去2ヶ月以内）。次回再申請可能日：${nextDateStr} 以降。`
+          title: '規定回数審査通過・先払い節約フェーズ移行通知',
+          message: `有効申請が規定回数（${currentValidCount} / ${requiredCount}回）に達しました。本品目を「先払い節約・積立中」へ移行します。`,
+          submessage: `即時許可は行いません。「先払い節約・積立中」タブにて、商品金額（¥${formatYen(item.price)}）以上の具体的な節約実績を積み上げて初めて購入許可証が発行されます。`,
+          showSavingBtn: true
+        });
+      } else {
+        // 保留リストで冷却期間へ
+        saveData();
+        updateHeaderAndSummary();
+        const nextDateStr = formatDate(now + s.rule.cooldownDays * MS_PER_DAY);
+
+        renderVerdictView({
+          stamp: '有効認定',
+          stampBlack: true,
+          title: '有効申請認定・冷却期間設定通知',
+          message: `今回の審査を通過したため、有効申請（${currentValidCount} / ${requiredCount}回）として記録しました。`,
+          submessage: `規定回数に未達のため購入は許可されません。冷却期間（${s.rule.cooldownDays}日間）を設定します。次回再申請は ${nextDateStr} 以降に可能です。`
         });
       }
     }
 
     /**
-     * 一般審査での却下処理（尋問NG または NGワード検知）
+     * 尋問・言い訳NG時の却下処理
+     * - 新規アイテムなら validTimestamps: [] (0回) として保留リストへ登録
+     * - 再申請なら既存の validTimestamps をそのまま維持して却下
      */
     function handleGeneralRejection(mainMessage, detectedDetail) {
       const s = state.session;
-      const todayStr = toISODateStr(getSystemDate());
-      const nextDateStr = formatDate(addDays(todayStr, 7));
+      const now = getNow();
+      let currentValidCount = 0;
 
-      // 3回目の挑戦で却下された場合は、有効カウントを増やさず（2回のまま維持）、冷却期間のみ7日間再設定する
-      if (s.isReapply && s.priorValidCount >= 2) {
-        recordPendingAttempt(s, todayStr, false);
-        renderVerdictView({
-          stamp: '却下',
-          title: '審査結果通知書（3回目却下）',
-          detectedDetail,
-          message: mainMessage,
-          submessage: `3回目の申請ですが、正当な理由が認められません。却下します。再申請は再度7日間の冷却期間後（${nextDateStr} 以降）となります。`
-        });
-        return;
+      if (s.pendingId) {
+        const item = state.pendingList.find(i => i.id === s.pendingId);
+        if (item) {
+          currentValidCount = getValidTimestamps(item.validTimestamps, item.price).length;
+        }
+      } else {
+        const newItem = {
+          id: 'pend_' + Date.now(),
+          name: s.name,
+          price: s.price,
+          category: s.category,
+          validTimestamps: [],
+          lastExcuse: '',
+          createdAt: now
+        };
+        state.pendingList.unshift(newItem);
+        currentValidCount = 0;
       }
 
-      // 初回・2回目の却下は保留リストへ記録・カウント加算
-      const record = recordPendingAttempt(s, todayStr, true);
-      const validCount = getValidHistory(record.history).length;
+      saveData();
+      updateHeaderAndSummary();
+
+      const sub = s.pendingId
+        ? `審査不通過のため、有効申請回数は加算されません（現在 ${currentValidCount} / ${s.rule.requiredCount} 回を維持）。`
+        : `保留リストへ記録しました（有効申請 0 / ${s.rule.requiredCount} 回）。条件を整えてから再申請するか、不要であれば断念してください。`;
 
       renderVerdictView({
         stamp: '却下',
         title: '審査結果通知書',
         detectedDetail,
         message: mainMessage,
-        submessage: `本品目を審査記録簿（保留リスト）に記録しました（有効申請回数：${validCount} / 3 回）。再申請は ${nextDateStr} 以降に可能です。`
+        submessage: sub
       });
     }
 
     /**
-     * 保留リストへの記録・更新
-     * @param {Object} session
-     * @param {string} todayStr YYYY-MM-DD
-     * @param {boolean} incrementHistory trueなら有効履歴に日付を追加
-     */
-    function recordPendingAttempt(session, todayStr, incrementHistory) {
-      let item = null;
-      if (session.pendingId) {
-        item = state.pendingList.find(i => i.id === session.pendingId);
-      }
-
-      if (item) {
-        if (incrementHistory) {
-          item.history.push(todayStr);
-        }
-        item.lastReviewDate = todayStr;
-        item.price = session.price;
-      } else {
-        item = {
-          id: 'pend_' + Date.now(),
-          name: session.name,
-          price: session.price,
-          category: session.category,
-          history: incrementHistory ? [todayStr] : [],
-          lastReviewDate: todayStr,
-          createdAt: todayStr
-        };
-        state.pendingList.unshift(item);
-      }
-
-      saveData();
-      updateHeaderAndSummary();
-      return item;
-    }
-
-    /**
      * =========================================================================
-     * 一般審査 フェーズ3：条件付き許可（節約計画の誓約）
+     * 審査結果画面 / 許可証画面 レンダリング
      * =========================================================================
      */
 
-    function startConditionalPhase() {
-      const s = state.session;
-      const catLabel = CATEGORIES[s.category]?.label || s.category;
-      document.getElementById('conditional-item-meta').textContent =
-        `申請品目：${s.name} ｜ 金額：¥${formatYen(s.price)} ｜ 区分：${catLabel} ｜ 申請回数：3回目（審査通過）`;
-      document.getElementById('required-saving-label').textContent = `¥${formatYen(s.price)}`;
-      document.getElementById('input-saving-plan').value = '';
-      document.getElementById('input-saving-amount').value = '';
-      document.getElementById('input-saving-amount').min = s.price;
-      document.getElementById('input-pledge-check').checked = false;
-      document.getElementById('saving-error-msg').classList.add('hidden');
-
-      showApplySubView('view-conditional');
-    }
-
-    function submitConditionalPledge(e) {
-      e.preventDefault();
-      const s = state.session;
-      if (!s) return;
-
-      const plan = document.getElementById('input-saving-plan').value.trim();
-      const savingAmount = Number(document.getElementById('input-saving-amount').value);
-      const checked = document.getElementById('input-pledge-check').checked;
-      const errEl = document.getElementById('saving-error-msg');
-
-      if (plan.length < 10) {
-        errEl.textContent = '節約計画は10文字以上で具体的に記述してください。';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      if (!savingAmount || savingAmount < s.price) {
-        errEl.textContent = `節約見込み額は購入金額（¥${formatYen(s.price)}）以上である必要があります。`;
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      if (!checked) {
-        errEl.textContent = '誓約事項への同意が必要です。';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      errEl.classList.add('hidden');
-
-      // 条件付許可証の発行
-      const permit = {
-        id: 'perm_' + Date.now(),
-        permitNo: generatePermitNo(),
-        name: s.name,
-        price: s.price,
-        category: s.category,
-        type: '条件付許可',
-        approvedAt: toISODateStr(getSystemDate()),
-        reason: s.excuseText,
-        savingPlan: plan,
-        savingAmount: savingAmount
-      };
-
-      // 保留リストから削除し、許可履歴へ追加
-      if (s.pendingId) {
-        state.pendingList = state.pendingList.filter(i => i.id !== s.pendingId);
-      }
-      state.approvedList.unshift(permit);
-      saveData();
-      updateHeaderAndSummary();
-
-      renderPermitView(permit);
-    }
-
-    /**
-     * =========================================================================
-     * 結果表示（却下・保留画面 / 許可証画面）
-     * =========================================================================
-     */
-
-    function renderVerdictView({ stamp, stampBlack = false, title, detectedDetail = null, message, submessage = '' }) {
+    function renderVerdictView({ stamp, stampBlack = false, title, detectedDetail = null, message, submessage = '', showSavingBtn = false }) {
       const s = state.session;
       const catLabel = CATEGORIES[s.category]?.label || s.category;
 
       document.getElementById('verdict-title').textContent = title;
       const stampEl = document.getElementById('verdict-stamp');
       stampEl.textContent = stamp;
-      if (stampBlack) {
-        stampEl.classList.add('official-stamp-black');
-      } else {
-        stampEl.classList.remove('official-stamp-black');
-      }
+      if (stampBlack) stampEl.classList.add('official-stamp-black');
+      else stampEl.classList.remove('official-stamp-black');
 
       document.getElementById('verdict-item-meta').textContent =
-        `申請品目：${s.name} ｜ 金額：¥${formatYen(s.price)} ｜ 区分：${catLabel}`;
+        `商品名：${s.name} ｜ 金額：¥${formatYen(s.price)} ｜ 区分：${catLabel}`;
 
       const ngBox = document.getElementById('verdict-ng-word-box');
       if (detectedDetail) {
@@ -1355,6 +1390,16 @@
 
       document.getElementById('verdict-message').textContent = message;
       document.getElementById('verdict-submessage').textContent = submessage;
+
+      const btnPending = document.getElementById('verdict-btn-pending');
+      const btnSaving = document.getElementById('verdict-btn-saving');
+      if (showSavingBtn) {
+        btnPending.classList.add('hidden');
+        btnSaving.classList.remove('hidden');
+      } else {
+        btnPending.classList.remove('hidden');
+        btnSaving.classList.add('hidden');
+      }
 
       showApplySubView('view-verdict');
     }
@@ -1374,8 +1419,11 @@
 
       const savingRow = document.getElementById('permit-saving-row');
       if (permit.type === '条件付許可') {
-        document.getElementById('permit-saving-plan-cell').textContent = permit.savingPlan;
-        document.getElementById('permit-saving-amount-cell').textContent = `¥${formatYen(permit.savingAmount)}`;
+        document.getElementById('permit-saving-amount-cell').textContent = `¥${formatYen(permit.savingTotal)}`;
+        const ul = document.getElementById('permit-saving-logs-cell');
+        ul.innerHTML = (permit.savingLogs || []).map(log =>
+          `<li>${escapeHtml(log.desc)}（<span class="font-mono-code font-bold">¥${formatYen(log.amount)}</span> / ${formatDate(log.createdAt)}）</li>`
+        ).join('');
         savingRow.classList.remove('hidden');
       } else {
         savingRow.classList.add('hidden');
@@ -1386,7 +1434,7 @@
 
     /**
      * =========================================================================
-     * タブ2：保留リスト（審査記録簿）の描画と断念処理
+     * タブ2：保留リストの描画
      * =========================================================================
      */
 
@@ -1401,23 +1449,40 @@
       }
 
       emptyEl.classList.add('hidden');
-      const today = getSystemDate();
+      const now = getNow();
 
       container.innerHTML = state.pendingList.map(item => {
-        const validHistory = getValidHistory(item.history);
-        const expiredCount = item.history.length - validHistory.length;
-        const lastDateStr = item.lastReviewDate || item.history[item.history.length - 1];
-        const elapsed = diffDays(lastDateStr, today);
-        const canReapply = elapsed >= 7;
-        const nextDateStr = formatDate(addDays(lastDateStr, 7));
+        const rule = getItemRule(item.price);
+        const validTs = getValidTimestamps(item.validTimestamps, item.price);
+        const expiredCount = (item.validTimestamps || []).length - validTs.length;
+        const lastTs = validTs.length > 0 ? validTs[validTs.length - 1] : null;
         const catLabel = CATEGORIES[item.category]?.label || item.category;
 
-        const statusBadge = canReapply
-          ? `<span class="inline-block px-2 py-0.5 text-[11px] font-bold bg-neutral-900 text-white">再申請可</span>`
-          : `<span class="inline-block px-2 py-0.5 text-[11px] font-bold bg-neutral-200 text-neutral-700">冷却期間中（あと${Math.max(1, 7 - elapsed)}日）</span>`;
+        let canReapply = true;
+        let statusBadge = `<span class="inline-block px-2 py-0.5 text-[11px] font-bold bg-neutral-900 text-white">再申請可</span>`;
+        let nextDateText = '即時再挑戦可';
 
+        if (lastTs !== null) {
+          const elapsedDays = (now - lastTs) / MS_PER_DAY;
+          if (elapsedDays < rule.cooldownDays) {
+            canReapply = false;
+            const remain = Math.max(1, Math.ceil(rule.cooldownDays - elapsedDays));
+            statusBadge = `<span class="inline-block px-2 py-0.5 text-[11px] font-bold bg-neutral-200 text-neutral-700">冷却期間中（あと${remain}日）</span>`;
+            nextDateText = formatDate(lastTs + rule.cooldownDays * MS_PER_DAY);
+          } else {
+            nextDateText = `${formatDate(lastTs + rule.cooldownDays * MS_PER_DAY)}（経過済）`;
+          }
+        }
+
+        const isNextFinal = validTs.length === (rule.requiredCount - 1);
+        const highBadge = rule.isHighPrice
+          ? `<span class="inline-block px-1.5 py-0.5 text-[10px] font-mono-code font-bold border border-red-800 text-red-800">高額品基準</span>`
+          : '';
+        const finalBadge = isNextFinal
+          ? `<span class="inline-block px-1.5 py-0.5 text-[10px] font-bold bg-red-800 text-white">次回最終審査</span>`
+          : '';
         const expiredNote = expiredCount > 0
-          ? `<span class="text-[11px] text-neutral-500 ml-1">（60日超過失効: ${expiredCount}件）</span>`
+          ? `<span class="text-[11px] text-neutral-500 ml-1">(${rule.expireDays}日超過失効:${expiredCount}件)</span>`
           : '';
 
         return `
@@ -1426,21 +1491,23 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-bold text-sm sm:text-base text-neutral-900">${escapeHtml(item.name)}</span>
                 <span class="text-[11px] px-1.5 py-0.5 border border-neutral-400 text-neutral-700">${escapeHtml(catLabel)}</span>
+                ${highBadge}
                 ${statusBadge}
+                ${finalBadge}
               </div>
               <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs font-mono-code text-neutral-700">
                 <span>金額：<strong>¥${formatYen(item.price)}</strong></span>
-                <span>有効申請回数：<strong>${validHistory.length} / 3</strong>${expiredNote}</span>
-                <span>最終申請日：${formatDate(lastDateStr)}</span>
-                <span>次回再申請可能日：${nextDateStr}</span>
+                <span>有効申請回数：<strong>${validTs.length} / ${rule.requiredCount}</strong>${expiredNote}</span>
+                <span>直近有効日：${lastTs ? formatDate(lastTs) : 'なし'}</span>
+                <span>次回再申請可能日：${nextDateText}</span>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-neutral-200">
               <button onclick="startReapply('${item.id}')" class="flex-1 md:flex-none px-4 py-2 text-xs font-bold border border-neutral-900 ${canReapply ? 'bg-neutral-900 text-white hover:bg-neutral-800' : 'bg-white text-neutral-700 hover:bg-neutral-100'} transition-colors">
                 再申請
               </button>
-              <button onclick="openGiveUpModal('${item.id}')" class="flex-1 md:flex-none px-4 py-2 text-xs font-bold border border-neutral-400 text-neutral-800 hover:bg-neutral-200 transition-colors">
-                断念（買わない）
+              <button onclick="requestDeletePending('${item.id}')" class="flex-1 md:flex-none px-4 py-2 text-xs font-bold border border-neutral-400 text-neutral-800 hover:bg-neutral-200 transition-colors">
+                諦める（抹消）
               </button>
             </div>
           </div>
@@ -1448,41 +1515,243 @@
       }).join('');
     }
 
-    function openGiveUpModal(pendingId) {
-      const item = state.pendingList.find(i => i.id === pendingId);
+    function requestDeletePending(id) {
+      const item = state.pendingList.find(i => i.id === id);
       if (!item) return;
-      state.giveUpTargetId = pendingId;
-      document.getElementById('modal-giveup-text').textContent =
-        `「${item.name}」（¥${formatYen(item.price)}）の購入を断念し、保留リストから削除しますか？ 金額は累計防衛額に計上されます。`;
-      document.getElementById('modal-giveup').classList.remove('hidden');
-    }
 
-    function closeGiveUpModal() {
-      state.giveUpTargetId = null;
-      document.getElementById('modal-giveup').classList.add('hidden');
-    }
-
-    function confirmGiveUp() {
-      if (!state.giveUpTargetId) return;
-      const item = state.pendingList.find(i => i.id === state.giveUpTargetId);
-      if (!item) {
-        closeGiveUpModal();
-        return;
-      }
-
-      state.pendingList = state.pendingList.filter(i => i.id !== item.id);
-      state.savedTotal += Number(item.price);
-      saveData();
-      updateHeaderAndSummary();
-      renderPendingList();
-      closeGiveUpModal();
-
-      showNotice(`断念を記録しました。¥${formatYen(item.price)}の支出を防衛しました。`);
+      openConfirmModal({
+        title: '台帳抹消・購入断念の確認',
+        message: `台帳抹消の確認：「${item.name}」（¥${formatYen(item.price)}）の記録を削除しますか？この操作は取り消せません。`,
+        note: `購入を断念して抹消するため、予定金額 ¥${formatYen(item.price)} が累計防衛額に自動加算されます。`,
+        execLabel: '断念して抹消を実行',
+        onConfirm: () => {
+          state.pendingList = state.pendingList.filter(i => i.id !== id);
+          state.savedTotal += Number(item.price);
+          saveData();
+          updateHeaderAndSummary();
+          renderPendingList();
+          showNotice(`「${item.name}」の購入を断念し、台帳から抹消しました。¥${formatYen(item.price)}を防衛額に計上しました。`);
+        }
+      });
     }
 
     /**
      * =========================================================================
-     * タブ3：許可証・履歴の描画
+     * タブ3：先払い節約・積立中リスト（具体性チェック＋許可証発行）
+     * =========================================================================
+     */
+
+    function renderSavingList() {
+      const container = document.getElementById('saving-list-container');
+      const emptyEl = document.getElementById('saving-empty');
+
+      if (state.savingList.length === 0) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      container.innerHTML = state.savingList.map(item => {
+        const catLabel = CATEGORIES[item.category]?.label || item.category;
+        const logs = item.savingLogs || [];
+        const currentTotal = logs.reduce((sum, l) => sum + Number(l.amount), 0);
+        const target = Number(item.price);
+        const remain = Math.max(0, target - currentTotal);
+        const percent = Math.min(100, Math.floor((currentTotal / target) * 100));
+        const isAchieved = currentTotal >= target;
+
+        const logsHtml = logs.length === 0
+          ? `<div class="text-xs text-neutral-500 py-2">まだ節約実績が登録されていません。</div>`
+          : `<ul class="divide-y divide-neutral-200 border border-neutral-300 bg-neutral-50 text-xs">
+              ${logs.map(l => `
+                <li class="px-3 py-2 flex items-center justify-between gap-2">
+                  <div>
+                    <span class="font-medium text-neutral-900">${escapeHtml(l.desc)}</span>
+                    <span class="font-mono-code text-[11px] text-neutral-500 ml-2">${formatDate(l.createdAt)}</span>
+                  </div>
+                  <span class="font-mono-code font-bold text-neutral-900 shrink-0">+¥${formatYen(l.amount)}</span>
+                </li>
+              `).join('')}
+            </ul>`;
+
+        return `
+          <div class="border-2 border-neutral-900 bg-white p-4 sm:p-5 space-y-4">
+            <!-- 上部ヘッダー -->
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-neutral-300 pb-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-base text-neutral-900">${escapeHtml(item.name)}</span>
+                  <span class="text-[11px] px-1.5 py-0.5 border border-neutral-400 text-neutral-700">${escapeHtml(catLabel)}</span>
+                  ${isAchieved
+                    ? `<span class="text-[11px] px-2 py-0.5 bg-neutral-900 text-white font-bold">積立目標達成</span>`
+                    : `<span class="text-[11px] px-2 py-0.5 bg-neutral-200 text-neutral-800 font-bold">積立中</span>`}
+                </div>
+                <div class="text-xs font-mono-code text-neutral-600 mt-1">
+                  移行日：${formatDate(item.movedAt)} ｜ 目標金額：<strong>¥${formatYen(target)}</strong>
+                </div>
+              </div>
+              <button onclick="requestDeleteSaving('${item.id}')" class="self-start px-3 py-1.5 border border-neutral-400 text-xs font-bold text-neutral-700 hover:bg-neutral-200 shrink-0">
+                購入を放棄（抹消）
+              </button>
+            </div>
+
+            <!-- 進捗バー -->
+            <div>
+              <div class="flex justify-between items-end text-xs font-mono-code mb-1.5">
+                <span>現在積立額：<strong class="text-sm text-neutral-900">¥${formatYen(currentTotal)}</strong> / ¥${formatYen(target)}</span>
+                <span class="font-bold">${percent}% ${isAchieved ? '（達成済）' : `（あと ¥${formatYen(remain)}）`}</span>
+              </div>
+              <div class="w-full h-3 bg-neutral-200 border border-neutral-400">
+                <div class="h-full bg-neutral-900 transition-all duration-300" style="width: ${percent}%"></div>
+              </div>
+            </div>
+
+            <!-- 節約実績ログ -->
+            <div>
+              <div class="text-xs font-bold text-neutral-700 mb-1.5">登録済み節約実績（${logs.length}件）</div>
+              ${logsHtml}
+            </div>
+
+            <!-- 節約実績追加フォーム -->
+            <form onsubmit="addSavingRecord(event, '${item.id}')" class="bg-neutral-100 border border-neutral-300 p-3.5 space-y-3">
+              <div class="text-xs font-bold text-neutral-900">実行した節約実績を追加登録</div>
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <div class="sm:col-span-7">
+                  <input type="text" id="sav-desc-${item.id}" required maxlength="100"
+                    placeholder="例：ランチを自炊に変更、不要な本をメルカリで売却"
+                    class="w-full border border-neutral-400 px-3 py-2 text-xs bg-white">
+                </div>
+                <div class="sm:col-span-3 relative">
+                  <span class="absolute left-2.5 top-2 text-xs font-mono-code text-neutral-500">¥</span>
+                  <input type="number" id="sav-amt-${item.id}" required min="1" max="99999999" placeholder="節約額"
+                    class="w-full border border-neutral-400 pl-6 pr-2 py-2 text-xs font-mono-code bg-white">
+                </div>
+                <div class="sm:col-span-2">
+                  <button type="submit" class="w-full py-2 px-3 bg-neutral-900 text-white text-xs font-bold hover:bg-neutral-800">
+                    記録する
+                  </button>
+                </div>
+              </div>
+              <div id="sav-err-${item.id}" class="hidden text-xs text-red-800 font-bold bg-red-50 border border-red-800 px-3 py-2"></div>
+            </form>
+
+            <!-- 達成後の許可証発行ボタン -->
+            <div class="pt-2 border-t border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs text-neutral-600">
+                ${isAchieved
+                  ? '目標額以上の節約実績を確認しました。最終誓約を行い、条件付購入許可証を発行できます。'
+                  : '目標金額に達するまで購入許可証は発行できません。'}
+              </div>
+              <button onclick="issueConditionalPermit('${item.id}')" ${isAchieved ? '' : 'disabled'}
+                class="px-5 py-2.5 text-xs sm:text-sm font-bold tracking-wider transition-colors shrink-0 ${isAchieved ? 'bg-neutral-900 text-white hover:bg-red-900 cursor-pointer' : 'bg-neutral-200 text-neutral-400 border border-neutral-300 cursor-not-allowed'}">
+                最終誓約＆購入許可証を発行
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addSavingRecord(e, savingId) {
+      e.preventDefault();
+      const item = state.savingList.find(i => i.id === savingId);
+      if (!item) return;
+
+      const descInput = document.getElementById(`sav-desc-${savingId}`);
+      const amtInput = document.getElementById(`sav-amt-${savingId}`);
+      const errEl = document.getElementById(`sav-err-${savingId}`);
+
+      const desc = descInput.value.trim();
+      const amount = Number(amtInput.value);
+
+      // 具体性・NG表現チェック
+      const isTooShort = desc.length < 5;
+      const matchedVague = SAVING_VAGUE_WORDS.find(w => desc.includes(w));
+
+      if (isTooShort || matchedVague) {
+        const detail = matchedVague ? `（不適切・曖昧語句検出：「${matchedVague}」）` : '（文字数不足：5文字未満）';
+        errEl.textContent = `具体性がありません。実際に何をいくら浮かせたか具体的に記入してください。却下します。${detail}`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!amount || amount < 1) {
+        errEl.textContent = '1円以上の節約額を入力してください。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      item.savingLogs = item.savingLogs || [];
+      item.savingLogs.push({
+        id: 'log_' + Date.now(),
+        desc,
+        amount,
+        createdAt: getNow()
+      });
+
+      saveData();
+      updateHeaderAndSummary();
+      renderSavingList();
+      showNotice(`「${item.name}」に節約実績（¥${formatYen(amount)}）を記録しました。`);
+    }
+
+    function issueConditionalPermit(savingId) {
+      const item = state.savingList.find(i => i.id === savingId);
+      if (!item) return;
+
+      const totalSaved = (item.savingLogs || []).reduce((sum, l) => sum + Number(l.amount), 0);
+      if (totalSaved < Number(item.price)) {
+        showNotice('積立額が商品金額に達していないため、許可証を発行できません。');
+        return;
+      }
+
+      const permit = {
+        id: 'perm_' + Date.now(),
+        permitNo: generatePermitNo(),
+        name: item.name,
+        price: item.price,
+        category: item.category,
+        type: '条件付許可',
+        approvedAt: getNow(),
+        savingLogs: item.savingLogs || [],
+        savingTotal: totalSaved
+      };
+
+      state.savingList = state.savingList.filter(i => i.id !== savingId);
+      state.approvedList.unshift(permit);
+      saveData();
+      updateHeaderAndSummary();
+
+      switchTab('apply');
+      renderPermitView(permit);
+    }
+
+    function requestDeleteSaving(id) {
+      const item = state.savingList.find(i => i.id === id);
+      if (!item) return;
+
+      openConfirmModal({
+        title: '台帳抹消・購入放棄の確認',
+        message: `台帳抹消の確認：「${item.name}」（¥${formatYen(item.price)}）の積立記録を削除し、購入を放棄しますか？この操作は取り消せません。`,
+        note: `購入を放棄して抹消するため、予定金額 ¥${formatYen(item.price)} が累計防衛額に自動加算されます。`,
+        execLabel: '放棄して抹消を実行',
+        onConfirm: () => {
+          state.savingList = state.savingList.filter(i => i.id !== id);
+          state.savedTotal += Number(item.price);
+          saveData();
+          updateHeaderAndSummary();
+          renderSavingList();
+          showNotice(`「${item.name}」の購入を放棄し、台帳から抹消しました。¥${formatYen(item.price)}を防衛額に計上しました。`);
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * タブ4：購入許可リストの描画＆削除
      * =========================================================================
      */
 
@@ -1513,12 +1782,36 @@
                 <span>金額：<strong>¥${formatYen(p.price)}</strong></span>
               </div>
             </div>
-            <button onclick="openPermitModal('${p.id}')" class="px-4 py-2 border border-neutral-900 text-xs font-bold text-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors shrink-0">
-              許可証を表示
-            </button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="openPermitModal('${p.id}')" class="px-3.5 py-2 border border-neutral-900 text-xs font-bold text-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors">
+                許可証を表示
+              </button>
+              <button onclick="requestDeleteApproved('${p.id}')" class="px-3.5 py-2 border border-neutral-400 text-xs font-bold text-neutral-700 hover:bg-red-50 hover:text-red-800 hover:border-red-800 transition-colors">
+                削除
+              </button>
+            </div>
           </div>
         `;
       }).join('');
+    }
+
+    function requestDeleteApproved(id) {
+      const item = state.approvedList.find(p => p.id === id);
+      if (!item) return;
+
+      openConfirmModal({
+        title: '台帳抹消の確認',
+        message: `台帳抹消の確認：「${item.name}」（受付番号：${item.permitNo}）の記録を削除しますか？この操作は取り消せません。`,
+        note: '発行済みの購入許可履歴から完全に抹消されます。累計防衛額は変動しません。',
+        execLabel: '抹消を実行',
+        onConfirm: () => {
+          state.approvedList = state.approvedList.filter(p => p.id !== id);
+          saveData();
+          updateHeaderAndSummary();
+          renderHistoryList();
+          showNotice(`購入許可記録「${item.name}」（${item.permitNo}）を台帳から抹消しました。`);
+        }
+      });
     }
 
     function openPermitModal(permitId) {
@@ -1532,10 +1825,15 @@
 
       let savingHtml = '';
       if (p.type === '条件付許可') {
+        const logsHtml = (p.savingLogs || []).map(l =>
+          `<li>${escapeHtml(l.desc)}（<span class="font-mono-code font-bold">¥${formatYen(l.amount)}</span> / ${formatDate(l.createdAt)}）</li>`
+        ).join('');
         savingHtml = `
           <div class="border-t border-neutral-300 pt-3">
-            <div class="text-xs font-bold text-neutral-600 mb-1">誓約した節約計画（見込み額：¥${formatYen(p.savingAmount)}）</div>
-            <div class="bg-neutral-100 p-3 border border-neutral-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(p.savingPlan)}</div>
+            <div class="text-xs font-bold text-neutral-700 mb-1.5">達成済み先払い節約実績（合計：¥${formatYen(p.savingTotal)}）</div>
+            <ul class="list-disc list-inside bg-neutral-100 p-3 border border-neutral-300 space-y-1 text-xs">
+              ${logsHtml || '<li>記録なし</li>'}
+            </ul>
           </div>
         `;
       }
@@ -1544,9 +1842,9 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono-code text-xs bg-neutral-100 p-3 border border-neutral-300">
           <div>受付番号：<strong>${escapeHtml(p.permitNo)}</strong></div>
           <div>発行日：<strong>${formatDate(p.approvedAt)}</strong></div>
-          <div>品名：<strong>${escapeHtml(p.name)}</strong></div>
+          <div>商品名：<strong>${escapeHtml(p.name)}</strong></div>
           <div>許可金額：<strong>¥${formatYen(p.price)}</strong></div>
-          <div class="sm:col-span-2">品目区分：${escapeHtml(catLabel)}</div>
+          <div class="sm:col-span-2">区分：${escapeHtml(catLabel)}</div>
         </div>
         ${savingHtml}
       `;
@@ -1560,24 +1858,58 @@
 
     /**
      * =========================================================================
-     * 検証用：システム日付の操作
+     * 共通公的確認モーダル制御（ワンクッション）
      * =========================================================================
      */
 
-    function shiftSystemDate(days) {
-      state.dayOffset += days;
-      saveData();
-      updateHeaderAndSummary();
-      renderPendingList();
-      showNotice(`検証用：システム基準日を ${formatDate(getSystemDate())}（+${state.dayOffset}日）に進めました。`);
+    function openConfirmModal({ title, message, note, execLabel = '抹消を実行', onConfirm }) {
+      document.getElementById('modal-confirm-title').textContent = title;
+      document.getElementById('modal-confirm-message').textContent = message;
+      document.getElementById('modal-confirm-note').textContent = note;
+      document.getElementById('modal-confirm-exec-btn').textContent = execLabel;
+      state.confirmCallback = onConfirm;
+      document.getElementById('modal-confirm').classList.remove('hidden');
     }
 
-    function resetSystemDate() {
-      state.dayOffset = 0;
+    function closeConfirmModal() {
+      state.confirmCallback = null;
+      document.getElementById('modal-confirm').classList.add('hidden');
+    }
+
+    function executeConfirmAction() {
+      if (typeof state.confirmCallback === 'function') {
+        const fn = state.confirmCallback;
+        closeConfirmModal();
+        fn();
+      } else {
+        closeConfirmModal();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 検証用：システム日時の操作（+7日+1時間 / +14日+1時間 / リセット）
+     * =========================================================================
+     */
+
+    function shiftSystemTime(days) {
+      // ミリ秒誤差による冷却期間判定バグを防ぐため +1時間（3600000ms）を加算
+      state.timeOffsetMs += (days * MS_PER_DAY) + MS_PER_HOUR;
       saveData();
       updateHeaderAndSummary();
       renderPendingList();
-      showNotice(`検証用：システム基準日を現在の日付（${formatDate(getSystemDate())}）に戻しました。`);
+      renderSavingList();
+      const totalDays = Math.floor(state.timeOffsetMs / MS_PER_DAY);
+      showNotice(`検証用：システム基準日時を +${days}日（累計 +${totalDays}日：${formatDateTime(getNow())}）に進めました。`);
+    }
+
+    function resetSystemTime() {
+      state.timeOffsetMs = 0;
+      saveData();
+      updateHeaderAndSummary();
+      renderPendingList();
+      renderSavingList();
+      showNotice(`検証用：システム基準日時を現在（${formatDateTime(getNow())}）に戻しました。`);
     }
 
     /**
@@ -1589,6 +1921,7 @@
       loadData();
       updateHeaderAndSummary();
       renderPendingList();
+      renderSavingList();
       renderHistoryList();
     });
   </script>
